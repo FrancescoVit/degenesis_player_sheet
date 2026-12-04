@@ -7,14 +7,14 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 
 ## Da fare
 
-### A. Tooltip anche su touch (review §4) — base per B–F
+### A. Tooltip anche su touch (review §4) — base per B–F — ✅ fatto (2026-12-04)
 - Un unico componente "info": su PC al passaggio del cursore, su touch con un tocco (e un tocco fuori per chiudere).
 - Sostituisce gli attuali `title` (che su telefono non si vedono).
 
-### B. Ingombro: rimettere "COR + Forza" (review §2.1) — piccolo
+### B. Ingombro: rimettere "COR + Forza" (review §2.1) — piccolo — ✅ fatto (2026-12-04)
 - Quando si supera il limite, il riquadro mostra solo il malus: tenere visibile anche la formula (BOD + Force) insieme al malus.
 
-### C. Formule dei tracciati (review §2.2) — piccolo
+### C. Formule dei tracciati (review §2.2) — piccolo — ✅ fatto (2026-12-04)
 - Tooltip su Ego, Spore, Ferite, Trauma con la formula e i valori del PG, es. "Ego = (INT 3 + Focus 2) × 2 = 10".
 - Già calcolate dalla scheda; manca solo la visualizzazione.
 

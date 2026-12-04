@@ -33,6 +33,8 @@ const TEXT = {
     scarsValue: "Scars value", infamy: "Infamy",
   },
 
+  attrShort: { body: "BOD", agility: "AGI", charisma: "CHA", intellect: "INT", psyche: "PSY", instinct: "INS" },
+
   attributes: {
     body: "Body", agility: "Agility", charisma: "Charisma",
     intellect: "Intellect", psyche: "Psyche", instinct: "Instinct",
@@ -71,12 +73,13 @@ const TEXT = {
   },
 
   exclusive: "Excludes",
-  pool: "Dice pool (attribute + skill). Over 12D the excess becomes automatic successes.",
+  pool: "Over 12D the excess becomes automatic successes.",
 
   tracks: {
     ego: "Ego", spore: "Spore Infestations", flesh: "Fleshwounds", trauma: "Trauma",
     recoverAll: "Recover all", lost: "lost", left: "left",
     traumaPenalty: "Trauma penalty",
+    traumaRule: "Each lost Trauma box: −1D to all actions.",
     lose: "Lose one", recover: "Recover one",
   },
 
@@ -87,7 +90,7 @@ const TEXT = {
     counterMelee: "Counter (Melee)", counterMeleeHint: "BOD + Melee",
     activeDefense: "Active defense",
     encumbrance: "Encumbrance", encumbranceHint: "carried / limit (BOD + Force)",
-    encumbranceOver: "over the limit: −{n}D",
+    passiveBase: "Base 1",
     passive: "Passive defense", passiveHint: "Base 1 + situation",
     standing: "Active & standing +1", moved: "Moved > 2 m +1",
     coverPartial: "Partial cover +1", coverComplete: "Complete cover +4",
@@ -101,7 +104,7 @@ const TEXT = {
   },
 
   encumbrance: {
-    total: "Total encumbrance", limit: "limit (Body + Force)", penalty: "Penalty −{n}D.",
+    total: "Total encumbrance", limit: "limit (Body + Force)", penalty: "Penalty −{n}D.", limitShort: "Limit", rule: "−1D per point over the limit",
     note: "Weapons + armor + equipment + backpack. −1D per point over the limit.",
   },
 

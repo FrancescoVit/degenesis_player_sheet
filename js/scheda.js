@@ -129,6 +129,49 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+/* ---------- Info tooltips (mouse: hover; touch: tap) ---------- */
+
+// Mark an element as having an explanation. Returns props for el().
+const tipProps = (text, cls = "has-tip") => (text ? { "data-tip": text, tabindex: "0", class: cls } : {});
+
+function setupTips() {
+  const box = el("div", { class: "tip", role: "tooltip", id: "tip" });
+  box.hidden = true;
+  document.body.append(box);
+  let current = null;
+  let pointer = "mouse";
+  const hide = () => { current = null; box.hidden = true; };
+  const show = (target) => {
+    current = target;
+    box.textContent = target.dataset.tip;
+    box.hidden = false;
+    const r = target.getBoundingClientRect();
+    const w = box.offsetWidth, h = box.offsetHeight, m = 6;
+    const left = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), window.innerWidth - w - m);
+    const below = r.bottom + m + h < window.innerHeight;
+    box.style.left = `${left}px`;
+    box.style.top = `${below ? r.bottom + m : Math.max(m, r.top - h - m)}px`;
+  };
+  const targetOf = (e) => e.target.closest && e.target.closest("[data-tip]");
+  document.addEventListener("pointerdown", (e) => { pointer = e.pointerType || "mouse"; });
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const tg = targetOf(e);
+    if (tg) show(tg); else if (current) hide();
+  });
+  // Touch / pen: a tap opens, a second tap or a tap elsewhere closes.
+  document.addEventListener("click", (e) => {
+    if (pointer === "mouse") return;
+    const tg = targetOf(e);
+    if (tg && tg !== current) show(tg); else hide();
+  });
+  document.addEventListener("focusin", (e) => { const tg = targetOf(e); if (tg) show(tg); });
+  document.addEventListener("focusout", () => hide());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  window.addEventListener("scroll", hide, { passive: true });
+  window.addEventListener("resize", hide);
+}
+
 /* ---------- Saving ---------- */
 
 // Online (scheda.html?id=…): the character row on Supabase. Otherwise: this browser only.
@@ -334,14 +377,13 @@ function renderAttributes() {
       const name = t(`skills.${s}`);
       const cost = traitCostFns(XP_FACTOR.skill(pref), skills[s]);
       return el("div", { class: "stat-row" + (locked ? " locked" : "") },
-        el("span", { class: "stat-name", text: name,
-          title: locked ? `${t("exclusive")} ${t(`skills.${partner}`)}` : null }),
+        el("span", { ...tipProps(locked ? `${t("exclusive")} ${t(`skills.${partner}`)}` : "", "stat-name has-tip"), class: "stat-name" + (locked ? " has-tip" : ""), text: name }),
         pips({
           value: skills[s], limit: affordableLevel(skills[s], TRAIT_MAX, cost), disabled: locked, label: name,
           tip: (i) => (i > skills[s] ? `${cost(i)} XP` : null),
           onSet: (v) => { if (spendXp(name, skills[s], v, cost)) { skills[s] = v; changed(); } },
         }),
-        el("span", { class: "pool", title: t("pool"), text: locked ? "" : pool }));
+        locked ? el("span", { class: "pool" }) : el("span", { ...tipProps(poolTip(a.key, s) + (attrs[a.key] + skills[s] > MAX_DICE ? `\n${t("pool")}` : "")), class: "pool has-tip", text: pool }));
     });
     return el("div", { class: "block" + (pref ? " preferred" : "") }, head, ...rows);
   });
@@ -364,6 +406,17 @@ function renderBackgrounds() {
 
 // Box order: [black = still available][red = lost][white = beyond the character's maximum].
 // Clicking a black box marks it and those after it as lost; clicking a red box recovers it and those before it.
+// Track maximum with the character's values, e.g. "(INT 3 + Focus 2) × 2 = 10".
+function trackFormula(key, max) {
+  const s = state.skills;
+  if (key === "ego") return s.primal > 0
+    ? `(${attrPart("instinct")} + ${skillPart("primal")}) × 2 = ${max}`
+    : `(${attrPart("intellect")} + ${skillPart("focus")}) × 2 = ${max}`;
+  if (key === "spore") return `(${attrPart("psyche")} + ${skillPart(s.faith >= s.willpower ? "faith" : "willpower")}) × 2 = ${max}`;
+  if (key === "flesh") return `(${attrPart("body")} + ${skillPart("toughness")}) × 2 = ${max}`;
+  return `${attrPart("body")} + ${attrPart("psyche")} = ${max}`;
+}
+
 function renderTracks() {
   const lost = state.condition.lost;
   const blocks = TRACKS.map((tr) => {
@@ -382,11 +435,12 @@ function renderTracks() {
         onclick: () => set(kind === "have" ? max - i : max - i - 1),
       }));
     }
+    const formula = trackFormula(tr.key, max) + (tr.key === "trauma" ? `\n${t("tracks.traumaRule")}` : "");
     const extra = tr.key === "trauma" && n > 0
       ? el("span", { class: "penalty", text: `${t("tracks.traumaPenalty")}: −${n}D` }) : null;
     return el("div", { class: "track" },
       el("div", { class: "track-head" },
-        el("h3", { text: name }),
+        el("h3", { ...tipProps(formula, "has-tip tip-text"), text: name }),
         el("span", { class: "track-count", text: `${left} / ${max}` }),
         extra,
         el("span", { class: "track-actions" },
@@ -561,11 +615,29 @@ function encumbrance() {
 
 const formatPool = (dice) => (dice > MAX_DICE ? `${MAX_DICE}D+${dice - MAX_DICE}` : `${dice}D`);
 
-function tile(label, value, hint, cls = "") {
-  return el("div", { class: `tile ${cls}`, title: hint },
+function tile(label, value, hint, cls = "", tip = "") {
+  return el("div", { ...tipProps(tip), class: `tile ${cls}${tip ? " has-tip" : ""}` },
     el("span", { class: "tile-label", text: label }),
     el("span", { class: "tile-value", text: value }),
     el("span", { class: "tile-hint", text: hint }));
+}
+
+// "INT 3", "Focus 2": pieces of the formulas shown in the tooltips.
+const attrPart = (k) => `${t(`attrShort.${k}`)} ${state.attributes[k]}`;
+const skillPart = (k) => `${t(`skills.${k}`)} ${state.skills[k]}`;
+const poolTip = (attr, skill) => `${attrPart(attr)} + ${skillPart(skill)} = ${formatPool(state.attributes[attr] + state.skills[skill])}`;
+
+function encumbranceTip(enc) {
+  const sum = (list) => list.reduce((n, it) => n + num(it.enc), 0);
+  const parts = [
+    `${t("blocks.weapons")} ${sum(state.weapons)}`, `${t("blocks.armor")} ${sum(state.armor)}`,
+    `${t("blocks.equipment")} ${sum(state.equipment)}`, `${t("backpack.name")} ${state.backpack.carried ? BACKPACK_ENC : 0}`,
+  ];
+  return [
+    `${parts.join(" + ")} = ${enc.total}`,
+    `${t("encumbrance.limitShort")}: ${attrPart("body")} + ${skillPart("force")} = ${enc.limit}`,
+    t("encumbrance.rule") + (enc.penalty ? `: −${enc.penalty}D` : ""),
+  ].join("\n");
 }
 
 function renderDerived() {
@@ -576,12 +648,12 @@ function renderDerived() {
   const active = DERIVED.filter((d) => d.group === "activeDefense");
   document.getElementById("derived").replaceChildren(
     el("div", { class: "tiles" },
-      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint")),
+      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint"), "", poolTip(initiative.attr, initiative.skill)),
       tile(t("derived.encumbrance"), `${enc.total} / ${enc.limit}${enc.penalty ? ` (−${enc.penalty}D)` : ""}`,
-        enc.penalty ? t("derived.encumbranceOver").replace("{n}", enc.penalty) : t("derived.encumbranceHint"), enc.penalty ? "over" : "")),
+        t("derived.encumbranceHint") + (enc.penalty ? ` · −${enc.penalty}D` : ""), enc.penalty ? "over" : "", encumbranceTip(enc))),
     el("div", { class: "tile-group" },
       el("span", { class: "tile-group-label", text: t("derived.activeDefense") }),
-      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`))))));
+      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), "", poolTip(d.attr, d.skill))))));
 }
 
 // Passive defense (Rules summary): base 1, +1 active and standing, +1 moved > 2 m, cover +1 / +4.
@@ -593,7 +665,11 @@ function renderPassive() {
   });
   const setCover = (c) => () => { p.cover = p.cover === c ? "" : c; changed(); };
   document.getElementById("passive").replaceChildren(
-    tile(t("derived.passive"), String(value), t("derived.passiveHint"), "tile-passive"),
+    tile(t("derived.passive"), String(value), t("derived.passiveHint"), "tile-passive", [
+      t("derived.passiveBase"),
+      p.standing && `${t("derived.standing")}`, p.moved && `${t("derived.moved")}`,
+      p.cover === "partial" && t("derived.coverPartial"), p.cover === "complete" && t("derived.coverComplete"),
+    ].filter(Boolean).join("\n") + `\n= ${value}`),
     el("div", { class: "chips" },
       toggle(t("derived.standing"), p.standing, () => { p.standing = !p.standing; changed(); }),
       toggle(t("derived.moved"), p.moved, () => { p.moved = !p.moved; changed(); }),
@@ -772,6 +848,7 @@ function setupControls() {
   state = loadState(onlineSheet ? saved || {} : saved && saved.attributes ? saved : structuredClone(EXAMPLE_SHEET));
   document.getElementById("storage-note").textContent = t(onlineSheet ? "settings.storageOnline" : "settings.storageNote");
   setupControls();
+  setupTips();
   renderTabs();
   renderAll();
 })();
