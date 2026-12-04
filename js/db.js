@@ -56,7 +56,7 @@ const DB = (() => {
     loadCharacter: (id) => run(client.from("personaggi").select(`${COLUMNS}, dati`).eq("id", id).single()),
     createCharacter: (sheet, groupId = null) =>
       run(client.from("personaggi").insert({ nome: nameOf(sheet), dati: sheet, gruppo_id: groupId }).select(COLUMNS).single()),
-    saveCharacter: (id, sheet) => run(client.from("personaggi").update({ nome: nameOf(sheet), dati: sheet }).eq("id", id).select("id").single()),
+    saveCharacter: (id, sheet) => run(client.from("personaggi").update({ nome: nameOf(sheet), dati: sheet }).eq("id", id).select("id, aggiornato_il").single()),
     setGroup: (id, groupId) => run(client.from("personaggi").update({ gruppo_id: groupId }).eq("id", id).select("id").single()),
     deleteCharacter: (id) => run(client.from("personaggi").delete().eq("id", id)),
     // Full sheets of every character visible to the user (backup).
@@ -64,7 +64,8 @@ const DB = (() => {
 
     /* ----- Local (this browser) ----- */
     loadLocal: async () => read(LOCAL_SHEET_KEY),
-    saveLocal: async (sheet) => write(LOCAL_SHEET_KEY, sheet),
+    saveLocal: async (sheet) => write(LOCAL_SHEET_KEY, sheet) && write(`${LOCAL_SHEET_KEY}.savedAt`, new Date().toISOString()),
+    localSavedAt: () => read(`${LOCAL_SHEET_KEY}.savedAt`),
 
     // Settings are per device (e.g. track style), not part of the character.
     loadSettings: () => read(SETTINGS_KEY) || {},

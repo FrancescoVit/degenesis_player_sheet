@@ -21,7 +21,7 @@ const EXAMPLE_SHEET = {
   scars: { groupName: "", alignment: "", constellation: "", scarsValue: "", infamy: 0 },
   condition: {
     lost: { ego: 0, spore: 0, flesh: 0, trauma: 0 },
-    passive: { standing: false, moved: false, cover: "" },
+    passive: { standing: true, moved: false, cover: "" },
     modifiers: [], complications: [],
   },
   weapons: [

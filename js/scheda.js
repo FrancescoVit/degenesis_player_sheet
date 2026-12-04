@@ -77,7 +77,7 @@ function blankSheet() {
     scars: { groupName: "", alignment: "", constellation: "", scarsValue: "", infamy: 0 },
     condition: {
       lost: { ego: 0, spore: 0, flesh: 0, trauma: 0 },
-      passive: { standing: false, moved: false, cover: "" },
+      passive: { standing: true, moved: false, cover: "" }, // active and standing: the usual case
       modifiers: [], complications: [],
     },
     weapons: [], armor: [], equipment: [], artifacts: [],
@@ -137,6 +137,7 @@ const onlineSheet = Boolean(characterId && DB.online);
 
 let saveTimer = null;
 let unsaved = false; // changes not yet stored (pending or failed)
+let lastSaved = null; // ISO time of the last stored version, shown in the top bar
 function save() {
   unsaved = true;
   clearTimeout(saveTimer);
@@ -144,9 +145,11 @@ function save() {
 }
 async function storeNow() {
   try {
-    if (onlineSheet) await DB.saveCharacter(characterId, state);
-    else if (!(await DB.saveLocal(state))) throw new Error("localStorage");
+    if (onlineSheet) lastSaved = (await DB.saveCharacter(characterId, state)).aggiornato_il;
+    else if (await DB.saveLocal(state)) lastSaved = new Date().toISOString();
+    else throw new Error("localStorage");
     unsaved = false;
+    renderSummary();
     flashToast(t("saved"));
   } catch (err) {
     console.error(err);
@@ -218,6 +221,7 @@ function renderSummary() {
     item(t("summary.name"), a.name || t("summary.unnamed"), "sum-name"),
     item(t("summary.cult"), a.cult),
     item(t("summary.money"), a.money),
+    lastSaved ? item(t("summary.updated"), new Date(lastSaved).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }), "sum-updated") : null,
   ].filter(Boolean));
 }
 
@@ -750,7 +754,9 @@ function setupControls() {
     // Online sheet: must be logged in, and the database must let this user read it.
     if (!(await DB.currentUser())) { location.replace("index.html"); return; }
     try {
-      saved = (await DB.loadCharacter(characterId)).dati;
+      const row = await DB.loadCharacter(characterId);
+      saved = row.dati;
+      lastSaved = row.aggiornato_il;
     } catch (err) {
       console.error(err);
       document.querySelector("main").replaceChildren(
@@ -760,6 +766,7 @@ function setupControls() {
     }
   } else {
     saved = await DB.loadLocal();
+    lastSaved = saved ? DB.localSavedAt() : null;
   }
   // An online character keeps what it has (missing parts get defaults); the very first local sheet shows the example.
   state = loadState(onlineSheet ? saved || {} : saved && saved.attributes ? saved : structuredClone(EXAMPLE_SHEET));
