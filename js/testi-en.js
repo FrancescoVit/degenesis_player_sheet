@@ -80,6 +80,14 @@ const TEXT_EN = {
     confirmLower: "Lower {name} from {from} to {to} and refund {cost} XP?",
   },
 
+  mods: {
+    auto: "From the sheet (tick to apply)", all: "All actions", noteOnly: "Note only", attributes: "Attributes",
+    target: "Applies to", amount: "Value", unitLabel: "Unit", on: "Active", text: "Description",
+    level: "lv.", available: "Available (off)",
+    unit: { D: "D", I: "T", S: "S" },
+    unitName: { D: "dice", I: "Triggers", S: "Successes" },
+  },
+
   exclusive: "Excludes",
   pool: "Over 12D the excess becomes automatic successes.",
 

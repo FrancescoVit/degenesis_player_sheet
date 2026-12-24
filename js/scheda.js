@@ -41,7 +41,6 @@ const DERIVED = [
 // Editable lists. `cols` = desktop grid template.
 const LISTS = {
   potentials: { path: "potentials", cols: "1fr auto", fields: ["name"], pips: { key: "level", max: 3 }, header: false, catalog: "potentials" },
-  modifiers: { path: "condition.modifiers", cols: "1fr", fields: ["text"], header: false },
   complications: { path: "condition.complications", cols: "1fr", fields: ["text"], header: false },
   weapons: {
     path: "weapons",
@@ -78,7 +77,8 @@ function blankSheet() {
     condition: {
       lost: { ego: 0, spore: 0, flesh: 0, trauma: 0 },
       passive: { standing: true, moved: false, cover: "" }, // active and standing: the usual case
-      modifiers: [], complications: [],
+      // modifiers: { text, target, amount, unit, on }; autoFlip: automatic ones switched from their default
+      modifiers: [], autoFlip: [], complications: [],
     },
     weapons: [], armor: [], equipment: [], artifacts: [],
     // The backpack: Enc 1, holds up to 3 items that weigh nothing.
@@ -383,7 +383,7 @@ function renderAttributes() {
           tip: (i) => (i > skills[s] ? `${cost(i)} XP` : null),
           onSet: (v) => { if (spendXp(name, skills[s], v, cost)) { skills[s] = v; changed(); } },
         }),
-        locked ? el("span", { class: "pool" }) : el("span", { ...tipProps(poolTip(a.key, s)), class: `pool has-tip${dp.malus ? " malus" : ""}`, text: formatPool(dp.dice) }));
+        locked ? el("span", { class: "pool" }) : el("span", { ...tipProps(poolTip(a.key, s)), class: `pool has-tip${poolClass(dp)}`, text: poolText(dp) }));
     });
     return el("div", { class: "block" + (pref ? " preferred" : "") }, head, ...rows);
   });
@@ -635,20 +635,142 @@ function penalties() {
   const enc = encumbrance().penalty;
   return { trauma, enc, total: trauma + enc };
 }
+/* ---------- Modifiers ---------- */
+
+const MOD_UNITS = ["D", "I", "S"];
+const unitShort = (u) => t(`mods.unit.${u}`);
+const targetLabel = (to) => (to === "all" ? t("mods.all")
+  : to.startsWith("attr:") ? t(`attributes.${to.slice(5)}`) : to.startsWith("skill:") ? t(`skills.${to.slice(6)}`) : "");
+const modAmount = (m) => `${m.n > 0 ? "+" : "−"}${Math.abs(m.n)}${m.unit === "D" ? "D" : ` ${unitShort(m.unit)}`}`;
+
+// Automatic modifiers from the Potentials, armor and items on the sheet (data/modificatori.js).
+function autoMods() {
+  const defs = (window.CATALOG || {}).mods || {};
+  const out = [];
+  const seen = new Set();
+  const scan = (kind, entries) => entries.forEach((entry) => {
+    const name = typeof entry === "string" ? entry : entry.name;
+    const hit = name && catalogFind(kind, name);
+    const en = hit ? hit.nameEn || hit.name : "";
+    if (!defs[en] || seen.has(en)) return;
+    seen.add(en);
+    const level = kind === "potentials" ? Math.max(1, num(entry.level)) : 0;
+    defs[en].forEach((d, i) => {
+      const key = `${en}#${i}`;
+      const on = !d.off !== state.condition.autoFlip.includes(key);
+      const note = d.note ? d.note[LANG] || d.note.en : hit.effect || "";
+      out.push({ key, auto: true, label: hit.name + (level ? ` (${t("mods.level")} ${level})` : ""),
+        to: d.to, n: d.n * (d.perLevel ? level : 1), unit: d.unit, on, note });
+    });
+  });
+  scan("potentials", state.potentials);
+  scan("armor", state.armor);
+  scan("items", state.equipment);
+  scan("items", state.artifacts);
+  if (state.backpack.carried) scan("items", state.backpack.slots);
+  return out;
+}
+function manualMods() {
+  return state.condition.modifiers
+    .filter((m) => m.target && num(m.amount))
+    .map((m) => ({ label: m.text || t("blocks.modifiers"), to: [m.target], n: num(m.amount), unit: MOD_UNITS.includes(m.unit) ? m.unit : "D", on: m.on !== false }));
+}
+function modsFor(attr, skill) {
+  const hits = (m) => m.to.some((x) => x === "all" || x === `attr:${attr}` || x === `skill:${skill}`);
+  const all = [...autoMods(), ...manualMods()].filter(hits);
+  return { on: all.filter((m) => m.on), off: all.filter((m) => !m.on) };
+}
+
+// Trauma (−1D per lost box) and encumbrance (−1D per point over the limit) apply to every
+// action roll (Katharsys pp. 109 and 111, IT pp. 103 and 105): they are taken off every pool.
+function penalties() {
+  const trauma = num(state.condition.lost.trauma);
+  const enc = encumbrance().penalty;
+  return { trauma, enc, total: trauma + enc };
+}
 function dicePool(attr, skill) {
   const base = state.attributes[attr] + state.skills[skill];
   const p = penalties();
-  return { base, dice: Math.max(0, base - p.total), malus: p.total > 0, p };
+  const mods = modsFor(attr, skill);
+  const sum = (u) => mods.on.filter((m) => m.unit === u).reduce((n, m) => n + m.n, 0);
+  const bonus = sum("D");
+  const dice = Math.max(0, base + bonus - p.total);
+  return { base, dice, trig: sum("I"), succ: sum("S"), malus: dice < base, mods, p };
 }
+// "5D", "5D +1I", "3D +1S"
+function poolText(dp) {
+  return formatPool(dp.dice) + (dp.trig ? ` ${dp.trig > 0 ? "+" : "−"}${Math.abs(dp.trig)}${unitShort("I")}` : "")
+    + (dp.succ ? ` ${dp.succ > 0 ? "+" : "−"}${Math.abs(dp.succ)}${unitShort("S")}` : "");
+}
+const poolClass = (dp) => (dp.malus ? " malus" : "") + (dp.mods.off.length ? " has-off" : "");
 function poolTip(attr, skill) {
-  const { base, dice, p } = dicePool(attr, skill);
+  const dp = dicePool(attr, skill);
+  const { base, p, mods } = dp;
+  const changedPool = p.total || mods.on.length;
   return [
     `${attrPart(attr)} + ${skillPart(skill)} = ${formatPool(base)}`,
+    ...mods.on.map((m) => `${m.label}: ${modAmount(m)}`),
     p.trauma && `${t("tracks.traumaPenalty")} −${p.trauma}D`,
     p.enc && `${t("derived.encumbrance")} −${p.enc}D`,
-    p.total && `= ${formatPool(dice)}`,
-    dice > MAX_DICE && t("pool"),
+    changedPool && `= ${poolText(dp)}`,
+    dp.dice > MAX_DICE && t("pool"),
+    mods.off.length && `${t("mods.available")}: ${mods.off.map((m) => `${m.label} ${modAmount(m)}`).join(", ")}`,
   ].filter(Boolean).join("\n");
+}
+
+// Modifiers box: automatic rows (redrawn on every change) + manual rows (with inputs).
+function renderModsAuto() {
+  const node = document.getElementById("mods-auto");
+  if (!node) return;
+  const flip = state.condition.autoFlip;
+  const list = autoMods();
+  node.replaceChildren(...(list.length ? [el("div", { class: "mods-caption", text: t("mods.auto") })] : []),
+    ...list.map((m) => el("label", { class: "mod-auto" + (m.on ? "" : " off") },
+      el("input", { type: "checkbox", checked: m.on ? "" : null, "aria-label": `${m.label}: ${t("mods.on")}`,
+        onchange: () => {
+          const i = flip.indexOf(m.key);
+          if (i >= 0) flip.splice(i, 1); else flip.push(m.key);
+          changed();
+        } }),
+      el("span", { class: "mod-text" },
+        el("strong", { text: `${modAmount(m)} ` }),
+        el("span", { text: `${m.to.map(targetLabel).join(" / ")} · ${m.label}` }),
+        m.note ? el("span", { class: "note", text: ` — ${m.note}` }) : null))));
+}
+function targetSelect(value, onChange) {
+  const opt = (v, label) => el("option", { value: v, text: label, selected: v === value ? "" : null });
+  return el("select", { class: "mod-target", "aria-label": t("mods.target"), onchange: (e) => onChange(e.target.value) },
+    opt("", t("mods.noteOnly")), opt("all", t("mods.all")),
+    el("optgroup", { label: t("mods.attributes") }, ...ATTRIBUTES.map((a) => opt(`attr:${a.key}`, t(`attributes.${a.key}`)))),
+    ...ATTRIBUTES.map((a) => el("optgroup", { label: t(`attributes.${a.key}`) },
+      ...a.skills.map((s) => opt(`skill:${s}`, t(`skills.${s}`))))));
+}
+function renderModsManual() {
+  const node = document.getElementById("mods-manual");
+  if (!node) return;
+  const items = state.condition.modifiers;
+  const rows = items.map((m, index) => {
+    const isNote = !m.target;
+    return el("div", { class: "mod-row" + (isNote ? " is-note" : "") },
+      el("input", { class: "mod-desc", value: m.text ?? "", placeholder: t("mods.text"), "aria-label": `${t("blocks.modifiers")} ${index + 1}`,
+        oninput: (e) => { m.text = e.target.value; changedText(); } }),
+      targetSelect(m.target || "", (v) => { m.target = v; if (v && m.on === undefined) m.on = true; renderModsManual(); changed(); }),
+      isNote ? null : el("input", { class: "mod-amount", value: m.amount ?? "", inputmode: "numeric", placeholder: "±", "aria-label": t("mods.amount"),
+        oninput: (e) => { m.amount = e.target.value; changed(); } }),
+      isNote ? null : el("select", { class: "mod-unit", "aria-label": t("mods.unitLabel"), onchange: (e) => { m.unit = e.target.value; changed(); } },
+        ...MOD_UNITS.map((u) => el("option", { value: u, text: t(`mods.unitName.${u}`), selected: (m.unit || "D") === u ? "" : null }))),
+      isNote ? null : el("input", { type: "checkbox", class: "mod-on", checked: m.on !== false ? "" : null, title: t("mods.on"), "aria-label": t("mods.on"),
+        onchange: (e) => { m.on = e.target.checked; changed(); } }),
+      el("button", { type: "button", class: "remove", title: t("buttons.remove"), "aria-label": t("buttons.remove"), text: "×",
+        onclick: () => { items.splice(index, 1); renderModsManual(); changed(); } }));
+  });
+  node.replaceChildren(...rows, el("button", { type: "button", class: "button small add", text: t("buttons.add"),
+    onclick: () => {
+      items.push({ text: "", target: "", amount: "", unit: "D", on: true });
+      renderModsManual();
+      node.querySelectorAll(".mod-desc")[items.length - 1]?.focus();
+      save();
+    } }));
 }
 
 function encumbranceTip(enc) {
@@ -665,19 +787,19 @@ function encumbranceTip(enc) {
 }
 
 function renderDerived() {
-  const pool = (d) => formatPool(dicePool(d.attr, d.skill).dice);
-  const malus = penalties().total > 0 ? "malus" : "";
+  const pool = (d) => poolText(dicePool(d.attr, d.skill));
+  const cls = (d) => poolClass(dicePool(d.attr, d.skill)).trim();
   const enc = encumbrance();
   const initiative = DERIVED.find((d) => d.key === "initiative");
   const active = DERIVED.filter((d) => d.group === "activeDefense");
   document.getElementById("derived").replaceChildren(
     el("div", { class: "tiles" },
-      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint"), malus, poolTip(initiative.attr, initiative.skill)),
+      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint"), cls(initiative), poolTip(initiative.attr, initiative.skill)),
       tile(t("derived.encumbrance"), `${enc.total} / ${enc.limit}${enc.penalty ? ` (−${enc.penalty}D)` : ""}`,
         t("derived.encumbranceHint") + (enc.penalty ? ` · −${enc.penalty}D` : ""), enc.penalty ? "over" : "", encumbranceTip(enc))),
     el("div", { class: "tile-group" },
       el("span", { class: "tile-group-label", text: t("derived.activeDefense") }),
-      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), malus, poolTip(d.attr, d.skill))))));
+      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), cls(d), poolTip(d.attr, d.skill))))));
 }
 
 // Armor value (Katharsys p. 110, IT p. 104): one main armor, the best one. A second piece
@@ -794,6 +916,7 @@ function refresh() {
   redrawLivePips();
   renderDerived();
   renderPassive();
+  renderModsAuto();
   renderTracks();
   renderEncumbrance();
   renderSummary();
@@ -817,6 +940,7 @@ function renderAll() {
   renderDatalists();
   bindFields();
   Object.keys(LISTS).forEach(renderList);
+  renderModsManual();
   renderBackpack();
   renderPortrait();
   document.querySelectorAll('input[name="trackStyle"]').forEach((r) => { r.checked = r.value === settings.trackStyle; });

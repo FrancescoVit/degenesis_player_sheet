@@ -82,6 +82,14 @@ const TEXT_IT = {
     confirmLower: "Abbassare {name} da {from} a {to} e recuperare {cost} PE?",
   },
 
+  mods: {
+    auto: "Dalla scheda (spunta per applicare)", all: "Tutte le azioni", noteOnly: "Solo nota", attributes: "Attributi",
+    target: "Si applica a", amount: "Valore", unitLabel: "Unità", on: "Attivo", text: "Descrizione",
+    level: "liv.", available: "Disponibili (spenti)",
+    unit: { D: "D", I: "I", S: "S" },
+    unitName: { D: "dadi", I: "Inneschi", S: "Successi" },
+  },
+
   exclusive: "Esclude",
   pool: "Oltre 12D i dadi in più diventano successi automatici.",
 
