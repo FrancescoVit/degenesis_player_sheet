@@ -659,6 +659,26 @@ function renderDerived() {
       el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), "", poolTip(d.attr, d.skill))))));
 }
 
+// Armor value: armors do not stack, so the best one counts; Elephant Skin adds +1 per level.
+function armorValue() {
+  const worn = state.armor.filter((a) => num(a.armor) > 0);
+  const best = worn.reduce((b, a) => (num(a.armor) > num(b?.armor) ? a : b), null);
+  const skin = state.potentials.find((p) => catalogFind("potentials", p.name)?.nameEn === "Elephant Skin"
+    || sameText(p.name, "Elephant Skin"));
+  const skinBonus = skin ? Math.max(1, num(skin.level)) : 0;
+  return { best, skin, skinBonus, total: num(best?.armor) + skinBonus };
+}
+function armorTile() {
+  const { best, skin, skinBonus, total } = armorValue();
+  const tip = [
+    best ? `${best.name || t("blocks.armor")} ${num(best.armor)}` : t("derived.armorNone"),
+    skin && `${skin.name} (${t("columns.level")} ${skinBonus}) +${skinBonus}`,
+    `= ${total}`,
+    t("derived.armorRule"),
+  ].filter(Boolean).join("\n");
+  return tile(t("derived.armor"), String(total), t("derived.armorHint"), "tile-armor", tip);
+}
+
 // Passive defense (Rules summary): base 1, +1 active and standing, +1 moved > 2 m, cover +1 / +4.
 function renderPassive() {
   const p = state.condition.passive;
@@ -668,6 +688,7 @@ function renderPassive() {
   });
   const setCover = (c) => () => { p.cover = p.cover === c ? "" : c; changed(); };
   document.getElementById("passive").replaceChildren(
+    armorTile(),
     tile(t("derived.passive"), String(value), t("derived.passiveHint"), "tile-passive", [
       t("derived.passiveBase"),
       p.standing && `${t("derived.standing")}`, p.moved && `${t("derived.moved")}`,

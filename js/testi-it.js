@@ -100,6 +100,8 @@ const TEXT_IT = {
     counterMelee: "Contrattacco (Mischia)", counterMeleeHint: "COR + Mischia",
     activeDefense: "Difesa Attiva",
     encumbrance: "Ingombro", encumbranceHint: "trasportato / limite (COR + Forza)",
+    armor: "Armatura", armorHint: "armatura indossata", armorNone: "Nessuna armatura",
+    armorRule: "Le armature non si sommano: conta il valore più alto. Pelle di elefante: +1 per livello.",
     passiveBase: "Base 1",
     passive: "Difesa Passiva", passiveHint: "Base 1 + situazione",
     standing: "Attivo e in piedi +1", moved: "Mosso > 2 m +1",

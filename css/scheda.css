@@ -200,8 +200,8 @@ input:focus, textarea:focus { outline: none; background: #f7f4ec; border-bottom-
   font-size: .62rem; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-soft);
 }
 
-.passive { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem; align-items: center; margin: .6rem 0 1.2rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.passive { display: grid; grid-template-columns: 7rem 7rem 1fr; gap: .5rem; align-items: stretch; margin: .6rem 0 1.2rem; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; align-content: center; }
 .chip {
   padding: .2rem .55rem; min-height: 1.8rem; cursor: pointer;
   border: 1px solid var(--line); border-radius: 999px; background: transparent;
@@ -435,7 +435,8 @@ a.button { display: inline-block; text-decoration: none; }
   .stat-row { min-height: 2.4rem; }
   .track-boxes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
   .dash-left .attributes { grid-template-columns: minmax(0, 1fr); }
-  .passive { grid-template-columns: minmax(0, 1fr); }
+  .passive { grid-template-columns: 1fr 1fr; }
+  .passive .chips { grid-column: 1 / -1; }
   .button.small { min-height: 2.5rem; padding: .2rem 1rem; }
   .section-title { letter-spacing: .18em; font-size: .9rem; }
 }

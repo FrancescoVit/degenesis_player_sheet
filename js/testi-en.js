@@ -98,6 +98,8 @@ const TEXT_EN = {
     counterMelee: "Counter (Melee)", counterMeleeHint: "BOD + Melee",
     activeDefense: "Active defense",
     encumbrance: "Encumbrance", encumbranceHint: "carried / limit (BOD + Force)",
+    armor: "Armor", armorHint: "worn armor", armorNone: "No armor",
+    armorRule: "Armors do not stack: the highest value counts. Elephant Skin: +1 per level.",
     passiveBase: "Base 1",
     passive: "Passive defense", passiveHint: "Base 1 + situation",
     standing: "Active & standing +1", moved: "Moved > 2 m +1",

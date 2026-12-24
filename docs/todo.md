@@ -27,6 +27,7 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 - **Da verificare prima:** la regola dello zaino. Il manuale (Katharsys p. 172) dice "ingombro totale degli oggetti nello zaino ridotto di 3". La scheda ora usa "3 posti a ingombro 0". In chat il master ha nominato anche una terza versione, "−1 per oggetto". Decidere insieme quale usare.
 
 ### 3. Valore Armatura (chat) — piccolo/medio
+- ✅ Riquadro "Armatura" in Condizione, a sinistra della Difesa passiva: valore più alto tra le armature in Arsenale + Pelle di elefante (+1 per livello). Da confermare col master che le armature non si sommano.
 - Riquadro "Armatura" nella dashboard: valore dell'armatura indossata più i bonus dei potenziali. Esempio: Elephant Skin, +1 per livello (Katharsys p. 98).
 - Stesso meccanismo per il malus collegato: Elephant Skin dà −1D a CHA+Seduction per livello, da mostrare sulla riserva di Seduction.
 - Serve sapere quale armatura è indossata: casella "indossata" in Arsenal.
