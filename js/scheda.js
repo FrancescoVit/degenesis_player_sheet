@@ -659,19 +659,22 @@ function renderDerived() {
       el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), "", poolTip(d.attr, d.skill))))));
 }
 
-// Armor value: armors do not stack, so the best one counts; Elephant Skin adds +1 per level.
+// Armor value (Katharsys p. 110, IT p. 104): one main armor, the best one. A second piece
+// worn over it (coat, cloak) adds +1 only if the main armor is 1-3. Elephant Skin: +1 per level.
 function armorValue() {
   const worn = state.armor.filter((a) => num(a.armor) > 0);
   const best = worn.reduce((b, a) => (num(a.armor) > num(b?.armor) ? a : b), null);
+  const layer = best && num(best.armor) <= 3 ? worn.find((a) => a !== best) : null;
   const skin = state.potentials.find((p) => catalogFind("potentials", p.name)?.nameEn === "Elephant Skin"
     || sameText(p.name, "Elephant Skin"));
   const skinBonus = skin ? Math.max(1, num(skin.level)) : 0;
-  return { best, skin, skinBonus, total: num(best?.armor) + skinBonus };
+  return { best, layer, skin, skinBonus, total: num(best?.armor) + (layer ? 1 : 0) + skinBonus };
 }
 function armorTile() {
-  const { best, skin, skinBonus, total } = armorValue();
+  const { best, layer, skin, skinBonus, total } = armorValue();
   const tip = [
     best ? `${best.name || t("blocks.armor")} ${num(best.armor)}` : t("derived.armorNone"),
+    layer && `${layer.name || t("blocks.armor")} +1`,
     skin && `${skin.name} (${t("columns.level")} ${skinBonus}) +${skinBonus}`,
     `= ${total}`,
     t("derived.armorRule"),

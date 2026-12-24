@@ -101,7 +101,7 @@ const TEXT_IT = {
     activeDefense: "Difesa Attiva",
     encumbrance: "Ingombro", encumbranceHint: "trasportato / limite (COR + Forza)",
     armor: "Armatura", armorHint: "armatura indossata", armorNone: "Nessuna armatura",
-    armorRule: "Le armature non si sommano: conta il valore più alto. Pelle di elefante: +1 per livello.",
+    armorRule: "Un'armatura principale (la migliore). Un secondo capo sopra dà +1 solo se la principale vale 1–3 (Katharsys p. 104). Pelle di elefante: +1 per livello.",
     passiveBase: "Base 1",
     passive: "Difesa Passiva", passiveHint: "Base 1 + situazione",
     standing: "Attivo e in piedi +1", moved: "Mosso > 2 m +1",
