@@ -115,6 +115,7 @@
   }
 
   let timer = null;
+  let run = 0; // a new scene stops the one still playing
   function schedule(delay) {
     clearTimeout(timer);
     timer = setTimeout(play, delay);
@@ -122,9 +123,11 @@
   function play(name) {
     if (document.hidden || w < 80) { schedule(10000); return; }
     clearTimeout(timer);
+    const id = ++run;
     const update = SCENES[SCENES[name] ? name : pickScene()]();
     const start = performance.now();
     const tick = () => {
+      if (id !== run) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const going = update((performance.now() - start) / 1000);
       if (going && !document.hidden) setTimeout(tick, 1000 / FPS);
@@ -134,6 +137,9 @@
   }
   // For trying it out from the browser console: pixelPlay("walker"), "crow", "spores", "object".
   window.pixelPlay = play;
+  // "Scan the horizon" button: a scene right away.
+  const btn = document.getElementById("pixel-go");
+  if (btn) { btn.hidden = false; btn.addEventListener("click", () => play()); }
   // One still frame of a scene at time t (seconds), for testing.
   window.pixelFrame = (name, t) => { clearTimeout(timer); ctx.clearRect(0, 0, canvas.width, canvas.height); SCENES[name]()(t); };
   schedule(6000 + Math.random() * 6000);

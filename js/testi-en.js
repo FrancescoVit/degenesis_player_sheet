@@ -81,6 +81,8 @@ const TEXT_EN = {
     confirmLower: "Lower {name} from {from} to {to} and refund {cost} XP?",
   },
 
+  pixel: { go: "Scan the horizon" },
+
   wake: {
     off: "Screen", on: "Screen on",
     hint: "Keeps the screen on while this page is open (it switches off again if you change app or turn it off here).",

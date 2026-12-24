@@ -317,7 +317,10 @@ body:not(.growth) .pip, body:not(.growth) .pref { cursor: default; }
   padding: .15rem .7rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
 }
 .pixel-strip { flex: 1 1 auto; min-width: 0; height: 2.1rem; align-self: center; pointer-events: none; }
-@media (max-width: 700px) { .pixel-strip { display: none; } }
+.pixel-go { flex: 0 0 auto; align-self: center; margin-left: .6rem; background: none; border: 0; color: #888; cursor: pointer; font-size: .95rem; padding: .1rem .35rem; }
+.pixel-go:hover { color: #fff; }
+.pixel-go:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (max-width: 700px) { .pixel-strip, .pixel-go { display: none; } }
 .top-tools { margin-left: auto; position: sticky; right: 0; display: flex; align-items: center; padding-left: .4rem; background: var(--ink); box-shadow: -.6rem 0 .5rem var(--ink); flex: 0 0 auto; }
 .wake-toggle.on { background: #f2c14e; border-color: #f2c14e; color: var(--ink); }
 .wake-toggle.waiting { border-style: dashed; }

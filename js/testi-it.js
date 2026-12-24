@@ -83,6 +83,8 @@ const TEXT_IT = {
     confirmLower: "Abbassare {name} da {from} a {to} e recuperare {cost} PE?",
   },
 
+  pixel: { go: "Scruta l'orizzonte" },
+
   wake: {
     off: "Schermo", on: "Schermo acceso",
     hint: "Tiene lo schermo acceso finché la pagina è aperta (si ferma se cambi app o lo spegni qui).",
