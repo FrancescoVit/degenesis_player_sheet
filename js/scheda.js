@@ -243,6 +243,7 @@ function renderTabs() {
   const nav = document.getElementById("tabs");
   nav.replaceChildren(...Object.keys(TEXT.tabs).map((key) =>
     el("button", { type: "button", role: "tab", class: "tab", "data-tab": key, text: t(`tabs.${key}`), onclick: () => showTab(key) })),
+    el("canvas", { class: "pixel-strip", id: "pixel-strip", "aria-hidden": "true" }),
     el("span", { class: "top-tools" },
       "wakeLock" in navigator ? el("button", { type: "button", class: "top-toggle wake-toggle", id: "wake-toggle", title: t("wake.hint"), onclick: () => setWake(!settings.wake) }) : null,
       el("button", { type: "button", class: "top-toggle growth-toggle", id: "growth-toggle", title: t("growth.hint"), onclick: () => setGrowth(!settings.growth) })));
