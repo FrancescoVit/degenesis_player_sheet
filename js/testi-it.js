@@ -107,7 +107,7 @@ const TEXT_IT = {
   },
 
   columns: {
-    name: "Nome", handling: "Maneggevolezza", distance: "Gittata", damage: "Danno", mag: "Car.",
+    name: "Nome", handling: "Man.", distance: "Gittata", damage: "Danno", mag: "Car.",
     properties: "Qualità", enc: "Ing.", tech: "Tec.", slots: "Slot", armor: "Valore Armatura",
     activation: "Attivazione", operation: "Funzionamento", value: "Valore di stima",
     text: "", mod: "Mod.", level: "Livello",
@@ -143,7 +143,7 @@ const TEXT_IT = {
     open: "Apri il catalogo",
     title: "DEGENESIS — Catalogo",
     back: "← Torna alla scheda",
-    intro: "Nomi e valori di gioco di Katharsys (capitolo \"Bazar\" e capitoli dei Culti). Descrizioni e regole sono nel manuale: vedi il numero di pagina. Nella scheda, scrivi o scegli un nome in Arsenale, Possedimenti o Potenziali e le altre colonne si compilano da sole.",
+    intro: "Nomi e valori di gioco di Katharsys (capitolo \"Bazar\" e capitoli dei Culti). Descrizioni e regole sono nel manuale: vedi il numero di pagina (edizione italiana). Nella scheda, scrivi o scegli un nome in Arsenale, Possedimenti o Potenziali e le altre colonne si compilano da sole.",
     search: "Cerca", cult: "Culto", allCults: "Tutti i Culti", common: "Comune", noCult: "Nessun Culto",
     prerequisite: "Prerequisito", page: "Pagina", group: "Tipo", caliber: "Calibro",
     effect: "Effetto", value: "Valore", res: "Ris.",

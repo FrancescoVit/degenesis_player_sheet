@@ -34,7 +34,8 @@ const VIEWS = {
 
 const rowsOf = (key) => {
   const c = (window.CATALOG || {})[key];
-  return c ? c.rows.map((r) => Object.fromEntries(c.cols.map((k, i) => [k, r[i]]))) : [];
+  const rows = c ? c.rows.map((r) => Object.fromEntries(c.cols.map((k, i) => [k, r[i]]))) : [];
+  return LANG === "it" && typeof localizeCatalogRow === "function" ? rows.map((r) => localizeCatalogRow(key, r)) : rows;
 };
 
 let current = location.hash.slice(1) in VIEWS ? location.hash.slice(1) : "weapons";
@@ -46,7 +47,7 @@ function draw() {
   const rows = rowsOf(current).filter((r) => {
     // Cult filter: that Cult's items plus the ones anyone can have.
     if (cult && r.cult && !String(r.cult).split(",").some((c) => c.trim() === cult)) return false;
-    return !query || cols.some(([k]) => String(r[k] ?? "").toLowerCase().includes(query));
+    return !query || [...cols.map(([k]) => r[k]), r.nameEn].some((v) => String(v ?? "").toLowerCase().includes(query));
   });
   document.getElementById("cat-note").textContent = current === "potentials" ? t("catalog.potentialsNote") : "";
   const head = el("tr", {}, ...cols.map(([, label]) => el("th", { text: t(label) })));

@@ -476,12 +476,15 @@ const catalogCache = {};
 function catalog(key) {
   if (!catalogCache[key]) {
     const c = (window.CATALOG || {})[key];
-    catalogCache[key] = c ? c.rows.map((r) => Object.fromEntries(c.cols.map((k, i) => [k, r[i]]))) : [];
+    const rows = c ? c.rows.map((r) => Object.fromEntries(c.cols.map((k, i) => [k, r[i]]))) : [];
+    catalogCache[key] = LANG === "it" && typeof localizeCatalogRow === "function" ? rows.map((r) => localizeCatalogRow(key, r)) : rows;
   }
   return catalogCache[key];
 }
 const sameText = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-const catalogFind = (key, name) => catalog(key).find((r) => sameText(r.name, name));
+// Matches the name in either language (sheets saved in English still match).
+const catalogFind = (key, name) => catalog(key).find((r) => sameText(r.name, name))
+  || catalog(key).find((r) => r.nameEn && sameText(r.nameEn, name));
 
 // Potentials open to this character: the common ones plus those of their Cult.
 function potentialsForCult() {
