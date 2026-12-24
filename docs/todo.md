@@ -55,6 +55,8 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 - Lavoro lungo e delicato (copyright, precisione): da fare a blocchi, magari dopo la traduzione.
 
 ### 8. Modificatori automatici (§2.5) — da definire
+- ✅ Malus Trauma e Ingombro sottratti da tutte le riserve (abilità, Iniziativa, Difesa attiva), numero in rosso quando c'è un malus; dettaglio nel tooltip.
+- Proposta in attesa: modificatori strutturati (bersaglio, D/Innesco/Successo, × livello, acceso/spento), precompilati dal catalogo per i casi semplici (es. Memoria frattale +1 Innesco × livello su INT; Prima Impressione +1D solo al primo approccio sociale).
 - Già automatici: malus Trauma, malus Ingombro, Difesa passiva.
 - Da valutare: riportarli nel riquadro Modifiers come righe automatiche, non modificabili.
 - Bonus dei potenziali: si fanno caso per caso dove sono semplici (vedi punti 3 e 4), non in generale.

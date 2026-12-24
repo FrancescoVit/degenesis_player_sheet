@@ -139,6 +139,8 @@ input:focus, textarea:focus { outline: none; background: #f7f4ec; border-bottom-
 .stat-name { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
 .stat-row.locked .stat-name { color: var(--ink-soft); text-decoration: line-through; }
 .pool { font-size: .75rem; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.pool.malus { color: var(--accent); font-weight: 700; }
+.tile.malus .tile-value { color: var(--accent); }
 
 /* ---------- Experience ---------- */
 

@@ -373,7 +373,7 @@ function renderAttributes() {
     const rows = a.skills.map((s) => {
       const partner = EXCLUSIVE[s];
       const locked = partner && skills[partner] > 0;
-      const pool = formatPool(attrs[a.key] + skills[s]);
+      const dp = dicePool(a.key, s);
       const name = t(`skills.${s}`);
       const cost = traitCostFns(XP_FACTOR.skill(pref), skills[s]);
       return el("div", { class: "stat-row" + (locked ? " locked" : "") },
@@ -383,7 +383,7 @@ function renderAttributes() {
           tip: (i) => (i > skills[s] ? `${cost(i)} XP` : null),
           onSet: (v) => { if (spendXp(name, skills[s], v, cost)) { skills[s] = v; changed(); } },
         }),
-        locked ? el("span", { class: "pool" }) : el("span", { ...tipProps(poolTip(a.key, s) + (attrs[a.key] + skills[s] > MAX_DICE ? `\n${t("pool")}` : "")), class: "pool has-tip", text: pool }));
+        locked ? el("span", { class: "pool" }) : el("span", { ...tipProps(poolTip(a.key, s)), class: `pool has-tip${dp.malus ? " malus" : ""}`, text: formatPool(dp.dice) }));
     });
     return el("div", { class: "block" + (pref ? " preferred" : "") }, head, ...rows);
   });
@@ -628,7 +628,28 @@ function tile(label, value, hint, cls = "", tip = "") {
 // "INT 3", "Focus 2": pieces of the formulas shown in the tooltips.
 const attrPart = (k) => `${t(`attrShort.${k}`)} ${state.attributes[k]}`;
 const skillPart = (k) => `${t(`skills.${k}`)} ${state.skills[k]}`;
-const poolTip = (attr, skill) => `${attrPart(attr)} + ${skillPart(skill)} = ${formatPool(state.attributes[attr] + state.skills[skill])}`;
+// Trauma (−1D per lost box) and encumbrance (−1D per point over the limit) apply to every
+// action roll (Katharsys pp. 109 and 111, IT pp. 103 and 105): they are taken off every pool.
+function penalties() {
+  const trauma = num(state.condition.lost.trauma);
+  const enc = encumbrance().penalty;
+  return { trauma, enc, total: trauma + enc };
+}
+function dicePool(attr, skill) {
+  const base = state.attributes[attr] + state.skills[skill];
+  const p = penalties();
+  return { base, dice: Math.max(0, base - p.total), malus: p.total > 0, p };
+}
+function poolTip(attr, skill) {
+  const { base, dice, p } = dicePool(attr, skill);
+  return [
+    `${attrPart(attr)} + ${skillPart(skill)} = ${formatPool(base)}`,
+    p.trauma && `${t("tracks.traumaPenalty")} −${p.trauma}D`,
+    p.enc && `${t("derived.encumbrance")} −${p.enc}D`,
+    p.total && `= ${formatPool(dice)}`,
+    dice > MAX_DICE && t("pool"),
+  ].filter(Boolean).join("\n");
+}
 
 function encumbranceTip(enc) {
   const sum = (list) => list.reduce((n, it) => n + num(it.enc), 0);
@@ -644,19 +665,19 @@ function encumbranceTip(enc) {
 }
 
 function renderDerived() {
-  const { attributes: a, skills: s } = state;
-  const pool = (d) => formatPool(a[d.attr] + s[d.skill]);
+  const pool = (d) => formatPool(dicePool(d.attr, d.skill).dice);
+  const malus = penalties().total > 0 ? "malus" : "";
   const enc = encumbrance();
   const initiative = DERIVED.find((d) => d.key === "initiative");
   const active = DERIVED.filter((d) => d.group === "activeDefense");
   document.getElementById("derived").replaceChildren(
     el("div", { class: "tiles" },
-      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint"), "", poolTip(initiative.attr, initiative.skill)),
+      tile(t("derived.initiative"), pool(initiative), t("derived.initiativeHint"), malus, poolTip(initiative.attr, initiative.skill)),
       tile(t("derived.encumbrance"), `${enc.total} / ${enc.limit}${enc.penalty ? ` (−${enc.penalty}D)` : ""}`,
         t("derived.encumbranceHint") + (enc.penalty ? ` · −${enc.penalty}D` : ""), enc.penalty ? "over" : "", encumbranceTip(enc))),
     el("div", { class: "tile-group" },
       el("span", { class: "tile-group-label", text: t("derived.activeDefense") }),
-      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), "", poolTip(d.attr, d.skill))))));
+      el("div", { class: "tiles" }, ...active.map((d) => tile(t(`derived.${d.key}`), pool(d), t(`derived.${d.key}Hint`), malus, poolTip(d.attr, d.skill))))));
 }
 
 // Armor value (Katharsys p. 110, IT p. 104): one main armor, the best one. A second piece
