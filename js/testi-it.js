@@ -13,7 +13,7 @@ const TEXT_IT = {
     other: "Altro",
   },
 
-  summary: { name: "Nome", money: "Draft", cult: "Culto", updated: "Salvata", unnamed: "(senza nome)" },
+  summary: { name: "Nome", money: "Draft", xp: "PE", cult: "Culto", updated: "Salvata", unnamed: "(senza nome)" },
 
   sections: {
     archetype: "Archetipo",

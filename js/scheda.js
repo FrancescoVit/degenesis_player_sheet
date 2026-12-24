@@ -287,6 +287,7 @@ function renderSummary() {
     item(t("summary.name"), a.name || t("summary.unnamed"), "sum-name"),
     item(t("summary.cult"), cultName(cultKey(a.cult))),
     item(t("summary.money"), a.money),
+    item(t("summary.xp"), String(num(a.experience))),
     lastSaved ? item(t("summary.updated"), new Date(lastSaved).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }), "sum-updated") : null,
   ].filter(Boolean));
 }

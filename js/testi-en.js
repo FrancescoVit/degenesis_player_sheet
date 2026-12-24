@@ -11,7 +11,7 @@ const TEXT_EN = {
     other: "Other",
   },
 
-  summary: { name: "Name", money: "Drafts", cult: "Cult", updated: "Saved", unnamed: "(no name)" },
+  summary: { name: "Name", money: "Drafts", xp: "XP", cult: "Cult", updated: "Saved", unnamed: "(no name)" },
 
   sections: {
     archetype: "Archetype",
