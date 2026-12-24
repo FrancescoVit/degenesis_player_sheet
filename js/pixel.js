@@ -23,7 +23,8 @@
   // Generic objects evoking each Cult (keys: English Cult names used by the sheet).
   const OBJECTS = {
     Spitalians: S(["........#", ".......#.", "......#..", ".....##..", "....###..", "...###...", "..###....", ".#.#.....", "#........"]),
-    Chroniclers: S(["###...###", "#..#.#..#", "#.#.#.#.#", "#..#.#..#", "#.#.#.#.#", "#..#.#..#", "####.####", "....#...."]),
+    // Chronicler: hood, smooth mask and round lenses (generic, not taken from any artwork)
+    Chroniclers: S(["....#####....", "..##.....##..", ".#.#######.#.", "#.#...#...#.#", "#.#.#.#.#.#.#", "#.#...#...#.#", "#.#########.#", "#..##.#.##..#", ".#..#####..#.", ".#...###...#.", "..#.......#..", "...#.....#..."]),
     Judges: S(["..#####..", "..#####..", "..#####..", "....#....", "....#....", "....#....", "....#....", "...###..."]),
     Scrappers: S(["...#.#...", "..#####..", ".##...##.", "##.....##", ".#..#..#.", "##.....##", ".##...##.", "..#####..", "...#.#..."]),
     Anabaptists: S(["....#....", "...###...", "..##.##..", "...###...", "..#####..", "....#....", "....#....", "....#...."]),
@@ -94,9 +95,35 @@
         return t < 9;
       };
     },
+    // Falling characters, like a data stream (3×5 glyphs at one CSS pixel per dot).
+    stream() {
+      const GLYPHS = ["111101101101111", "010110010010111", "111001111100111", "111001011001111", "101101111001001", "111100111001111",
+        "110101110101110", "011100100100011", "101111111101101", "111010010010111", "001001001101111", "101110100110101"];
+      const pitchX = 5, pitchY = 6, rows = Math.max(3, Math.floor(h / pitchY));
+      const x0 = Math.random() * Math.max(1, w - 170), cols = Math.floor(Math.min(170, w) / pitchX);
+      const columns = Array.from({ length: cols }, () => ({ delay: Math.random() * 3, speed: 8 + Math.random() * 10, trail: 2 + Math.floor(Math.random() * 3), seed: Math.random() * 100 }));
+      const cell = (x, y, g, a) => {
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        for (let k = 0; k < 15; k++) if (GLYPHS[g][k] === "1") ctx.fillRect(Math.round((x + (k % 3)) * dpr), Math.round((y + Math.floor(k / 3)) * dpr), Math.ceil(dpr), Math.ceil(dpr));
+      };
+      return (t) => {
+        const fade = t > 7 ? Math.max(0, (8.5 - t) / 1.5) : 1;
+        columns.forEach((c, i) => {
+          const life = t - c.delay;
+          if (life < 0) return;
+          const head = Math.floor(life * c.speed) % (rows + c.trail + 2);
+          for (let k = 0; k <= c.trail; k++) {
+            const r = head - k;
+            if (r < 0 || r >= rows) continue;
+            const g = Math.floor(c.seed + r * 7 + (k === 0 ? t * 9 : 0)) % GLYPHS.length;
+            cell(x0 + i * pitchX, 2 + r * pitchY, g, (k === 0 ? 0.95 : 0.6 - k * 0.15) * fade);
+          }
+        });
+        return t < 8.5;
+      };
+    },
     object() {
-      let key = "";
-      try { key = cultKey(state.archetype.cult); } catch { /* sheet not ready */ }
+      const key = currentCult();
       const keys = Object.keys(OBJECTS);
       const sprite = OBJECTS[key] || OBJECTS[keys[Math.floor(Math.random() * keys.length)]];
       const x = 10 + Math.random() * Math.max(1, w - 40);
@@ -107,10 +134,13 @@
       };
     },
   };
-  const WEIGHTS = [["walker", 3], ["object", 3], ["crow", 2], ["spores", 2]];
+  const currentCult = () => { try { return cultKey(state.archetype.cult); } catch { return ""; } };
+  // The data stream shows up only for Chroniclers.
+  const weights = () => [["walker", 3], ["object", 3], ["crow", 2], ["spores", 2], ["stream", currentCult() === "Chroniclers" ? 3 : 0]];
   function pickScene() {
-    let r = Math.random() * WEIGHTS.reduce((s, [, n]) => s + n, 0);
-    for (const [name, n] of WEIGHTS) { if ((r -= n) < 0) return name; }
+    const list = weights();
+    let r = Math.random() * list.reduce((s, [, n]) => s + n, 0);
+    for (const [name, n] of list) { if ((r -= n) < 0) return name; }
     return "walker";
   }
 
