@@ -106,7 +106,7 @@ function withDefaults(defaults, data) {
 }
 
 let state = blankSheet();
-const settings = Object.assign({ trackStyle: "red", lastTab: "play", growth: false }, DB.loadSettings());
+const settings = Object.assign({ trackStyle: "red", lastTab: "play", growth: false, wake: false }, DB.loadSettings());
 
 const t = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), TEXT) ?? path;
 const getPath = (obj, path) => path.split(".").reduce((o, k) => o[k], obj);
@@ -243,13 +243,51 @@ function renderTabs() {
   const nav = document.getElementById("tabs");
   nav.replaceChildren(...Object.keys(TEXT.tabs).map((key) =>
     el("button", { type: "button", role: "tab", class: "tab", "data-tab": key, text: t(`tabs.${key}`), onclick: () => showTab(key) })),
-    el("button", { type: "button", class: "growth-toggle", id: "growth-toggle", title: t("growth.hint"), onclick: () => setGrowth(!settings.growth) }));
+    el("span", { class: "top-tools" },
+      "wakeLock" in navigator ? el("button", { type: "button", class: "top-toggle wake-toggle", id: "wake-toggle", title: t("wake.hint"), onclick: () => setWake(!settings.wake) }) : null,
+      el("button", { type: "button", class: "top-toggle growth-toggle", id: "growth-toggle", title: t("growth.hint"), onclick: () => setGrowth(!settings.growth) })));
   setGrowth(settings.growth, false);
+  setupWake();
   // A link like scheda.html#combat opens that tab directly; otherwise the last one used.
   // Older tab names (before the 2026-12 reorganization) still work.
   const OLD_TABS = { archetype: "character", stats: "play", arsenal: "combat" };
   const pick = (k) => (TEXT.tabs[k] ? k : OLD_TABS[k]);
   showTab(pick(location.hash.slice(1)) || pick(settings.lastTab) || "play");
+}
+
+// Screen always on (Screen Wake Lock API): https pages only, saved per browser.
+// The browser drops the lock when the page is hidden; it is asked again on return.
+let wakeLock = null;
+async function requestWake() {
+  if (!settings.wake || wakeLock || document.visibilityState !== "visible") return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; paintWake(); });
+  } catch { wakeLock = null; } // some browsers want a tap first: retried on the next one
+  paintWake();
+}
+function paintWake() {
+  const b = document.getElementById("wake-toggle");
+  if (!b) return;
+  const on = settings.wake && Boolean(wakeLock);
+  b.replaceChildren("☀", el("span", { class: "top-label", text: ` ${t(settings.wake ? "wake.on" : "wake.off")}` }));
+  b.setAttribute("aria-label", t(settings.wake ? "wake.on" : "wake.off"));
+  b.classList.toggle("on", on);
+  b.classList.toggle("waiting", settings.wake && !wakeLock);
+  b.setAttribute("aria-pressed", String(settings.wake));
+}
+function setWake(on) {
+  settings.wake = on;
+  DB.saveSettings(settings);
+  if (on) requestWake(); else if (wakeLock) wakeLock.release().catch(() => {});
+  paintWake();
+}
+function setupWake() {
+  if (!("wakeLock" in navigator)) return;
+  document.addEventListener("visibilitychange", requestWake);
+  document.addEventListener("pointerdown", requestWake);
+  requestWake();
+  paintWake();
 }
 
 // Growth mode: pips (attributes, skills, Backgrounds, Potentials) change only when it is on,
@@ -259,7 +297,8 @@ function setGrowth(on, save = true) {
   document.body.classList.toggle("growth", on);
   const b = document.getElementById("growth-toggle");
   if (b) {
-    b.textContent = `✎ ${t(on ? "growth.on" : "growth.off")}`;
+    b.replaceChildren("✎", el("span", { class: "top-label", text: ` ${t(on ? "growth.on" : "growth.off")}` }));
+    b.setAttribute("aria-label", t(on ? "growth.on" : "growth.off"));
     b.setAttribute("aria-pressed", String(on));
     b.classList.toggle("on", on);
   }

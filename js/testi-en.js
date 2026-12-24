@@ -81,6 +81,10 @@ const TEXT_EN = {
     confirmLower: "Lower {name} from {from} to {to} and refund {cost} XP?",
   },
 
+  wake: {
+    off: "Screen", on: "Screen on",
+    hint: "Keeps the screen on while this page is open (it switches off again if you change app or turn it off here).",
+  },
   growth: {
     off: "Advance", on: "Advancing",
     hint: "Advance mode: raise or lower attributes, skills, Backgrounds and Potentials (spends XP). Off during play, so nothing changes by mistake.",

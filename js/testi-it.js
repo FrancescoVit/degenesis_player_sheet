@@ -83,6 +83,10 @@ const TEXT_IT = {
     confirmLower: "Abbassare {name} da {from} a {to} e recuperare {cost} PE?",
   },
 
+  wake: {
+    off: "Schermo", on: "Schermo acceso",
+    hint: "Tiene lo schermo acceso finché la pagina è aperta (si ferma se cambi app o lo spegni qui).",
+  },
   growth: {
     off: "Crescita", on: "Crescita attiva",
     hint: "Modalità crescita: alza o abbassa attributi, abilità, Background e Potenziali (spende PE). Spenta durante il gioco, così niente cambia per sbaglio.",

@@ -18,6 +18,8 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 - ✅ Tab: Gioco (abilità + tracciati, contatori, modificatori), Combattimento (difese, Ego/Ferite/Trauma, attacchi, armi e armature), Personaggio (archetipo, vantaggi, complicazioni, profilo), Possedimenti, Altro (impostazioni).
 - ✅ Modalità ✎ Crescita: i pallini cambiano solo se attiva; il riquadro PE compare solo allora.
 - Backup della versione precedente: tag git `prima-riorganizzazione`.
+- ✅ Interruttore ☀ Schermo sempre acceso (Screen Wake Lock; solo su https, quindi non dal file locale).
+- Da riparlare: salvaschermo a pixel con oggetti generici dei culti (niente loghi), a tutto schermo o come striscia.
 - Prossimi passi proposti: tracciati compatti (una riga, ⟲ invece di −1/+1/Recupera tutto), contatori a "gettone", avviso unico del malus nella barra in alto, mini-indicatori Ego/Ferite/Trauma nella barra, attributi richiudibili su telefono.
 
 ## Da fare — combattimento
