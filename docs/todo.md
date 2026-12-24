@@ -38,7 +38,8 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 
 ## Da fare — risorse e potenziali
 
-### 5. Contatori di risorse (chat) — medio
+### 5. Contatori di risorse (chat) — fatto
+- ✅ Riquadro "Contatori" in Condizione: nome, valore, massimo facoltativo (vuoto = senza limite), unità, −1/+1, barra se c'è un massimo.
 - Un blocco generico "contatori": nome, valore attuale, massimo, pulsanti −1/+1.
 - Copre i casi specifici dei culti senza programmarli uno per uno, per esempio:
   - i Qt di energia del Cronista;

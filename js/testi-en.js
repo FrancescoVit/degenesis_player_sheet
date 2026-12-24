@@ -64,7 +64,7 @@ const TEXT_EN = {
 
   blocks: {
     backgrounds: "Backgrounds", potentials: "Potentials", scars: "Scars",
-    modifiers: "Modifiers", complications: "Complications",
+    modifiers: "Modifiers", complications: "Complications", counters: "Counters",
     weapons: "Weapons", armor: "Armor", equipment: "Equipment", artifacts: "Artifacts",
     visuals: "Visuals", portrait: "Portrait", relationships: "Relationships",
   },
@@ -79,6 +79,8 @@ const TEXT_EN = {
     confirmRaise: "Raise {name} from {from} to {to} for {cost} XP?\n(available: {xp} XP)",
     confirmLower: "Lower {name} from {from} to {to} and refund {cost} XP?",
   },
+
+  counters: { name: "Name (e.g. battery)", unit: "unit", value: "value", max: "maximum (empty = no limit)" },
 
   mods: {
     auto: "From the sheet (tick to apply)", all: "All actions", noteOnly: "Note only", attributes: "Attributes",

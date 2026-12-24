@@ -79,6 +79,8 @@ function blankSheet() {
       passive: { standing: true, moved: false, cover: "" }, // active and standing: the usual case
       // modifiers: { text, target, amount, unit, on }; autoFlip: automatic ones switched from their default
       modifiers: [], autoFlip: [], complications: [],
+      // free counters: { name, unit, value, max } (max empty = no limit)
+      counters: [],
     },
     weapons: [], armor: [], equipment: [], artifacts: [],
     // The backpack: Enc 1, holds up to 3 items that weigh nothing.
@@ -718,6 +720,43 @@ function poolTip(attr, skill) {
   ].filter(Boolean).join("\n");
 }
 
+// Free resource counters (batteries, house-rule points...): name, unit, value, optional max.
+function renderCounters() {
+  const node = document.getElementById("counters");
+  if (!node) return;
+  const items = state.condition.counters;
+  const clamp = (c, v) => { const max = String(c.max ?? "").trim() === "" ? Infinity : num(c.max); return Math.max(0, Math.min(max, v)); };
+  const rows = items.map((c, index) => {
+    const valueInput = el("input", { class: "counter-value", value: c.value ?? 0, inputmode: "numeric", "aria-label": `${c.name || t("counters.name")}: ${t("counters.value")}`,
+      oninput: (e) => { c.value = String(e.target.value).trim() === "" ? "" : num(e.target.value); paint(); save(); },
+      onchange: (e) => { c.value = clamp(c, num(e.target.value)); e.target.value = c.value; paint(); save(); } });
+    const bar = el("span", { class: "counter-bar" }, el("span"));
+    const paint = () => {
+      const max = num(c.max);
+      bar.hidden = !(max > 0);
+      if (max > 0) bar.firstChild.style.width = `${Math.max(0, Math.min(100, (num(c.value) / max) * 100))}%`;
+    };
+    const step = (d) => () => { c.value = clamp(c, num(c.value) + d); valueInput.value = c.value; paint(); save(); };
+    paint();
+    return el("div", { class: "counter" },
+      el("input", { class: "counter-name", value: c.name ?? "", placeholder: t("counters.name"), "aria-label": t("counters.name"),
+        oninput: (e) => { c.name = e.target.value; save(); } }),
+      el("button", { type: "button", class: "button tiny", text: "−1", "aria-label": `${c.name || t("counters.name")}: −1`, onclick: step(-1) }),
+      valueInput,
+      el("span", { class: "counter-sep", text: "/" }),
+      el("input", { class: "counter-max", value: c.max ?? "", placeholder: "∞", inputmode: "numeric", "aria-label": t("counters.max"),
+        oninput: (e) => { c.max = e.target.value; paint(); save(); } }),
+      el("input", { class: "counter-unit", value: c.unit ?? "", placeholder: t("counters.unit"), "aria-label": t("counters.unit"),
+        oninput: (e) => { c.unit = e.target.value; save(); } }),
+      el("button", { type: "button", class: "button tiny", text: "+1", "aria-label": `${c.name || t("counters.name")}: +1`, onclick: step(1) }),
+      el("button", { type: "button", class: "remove", title: t("buttons.remove"), "aria-label": t("buttons.remove"), text: "×",
+        onclick: () => { items.splice(index, 1); renderCounters(); save(); } }),
+      bar);
+  });
+  node.replaceChildren(...rows, el("button", { type: "button", class: "button small add", text: t("buttons.add"),
+    onclick: () => { items.push({ name: "", unit: "", value: 0, max: "" }); renderCounters(); node.querySelectorAll(".counter-name")[items.length - 1]?.focus(); save(); } }));
+}
+
 // Modifiers box: automatic rows (redrawn on every change) + manual rows (with inputs).
 function renderModsAuto() {
   const node = document.getElementById("mods-auto");
@@ -941,6 +980,7 @@ function renderAll() {
   bindFields();
   Object.keys(LISTS).forEach(renderList);
   renderModsManual();
+  renderCounters();
   renderBackpack();
   renderPortrait();
   document.querySelectorAll('input[name="trackStyle"]').forEach((r) => { r.checked = r.value === settings.trackStyle; });

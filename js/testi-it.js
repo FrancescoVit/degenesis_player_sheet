@@ -66,7 +66,7 @@ const TEXT_IT = {
 
   blocks: {
     backgrounds: "Background", potentials: "Potenziali", scars: "Cicatrici",
-    modifiers: "Modificatori", complications: "Complicazioni",
+    modifiers: "Modificatori", complications: "Complicazioni", counters: "Contatori",
     weapons: "Armi", armor: "Armature", equipment: "Equipaggiamento", artifacts: "Artefatti",
     visuals: "Aspetto", portrait: "Ritratto", relationships: "Relazioni",
   },
@@ -81,6 +81,8 @@ const TEXT_IT = {
     confirmRaise: "Alzare {name} da {from} a {to} per {cost} PE?\n(disponibili: {xp} PE)",
     confirmLower: "Abbassare {name} da {from} a {to} e recuperare {cost} PE?",
   },
+
+  counters: { name: "Nome (es. batteria)", unit: "unità", value: "valore", max: "massimo (vuoto = senza limite)" },
 
   mods: {
     auto: "Dalla scheda (spunta per applicare)", all: "Tutte le azioni", noteOnly: "Solo nota", attributes: "Attributi",
