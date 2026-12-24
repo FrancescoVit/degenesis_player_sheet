@@ -1,6 +1,6 @@
-// All interface labels. English for the draft; an Italian file (testi-it.js)
-// with the same keys can replace this one later.
-const TEXT = {
+// Interface labels in English. js/testi-it.js has the same keys in Italian;
+// js/lingua.js picks one (missing keys fall back to English).
+const TEXT_EN = {
   appTitle: "DEGENESIS — Character Sheet",
 
   tabs: {
@@ -8,7 +8,7 @@ const TEXT = {
     stats: "Attributes & Condition",
     arsenal: "Arsenal",
     possessions: "Possessions",
-    other: "Altro",
+    other: "Other",
   },
 
   summary: { name: "Name", money: "Drafts", cult: "Cult", updated: "Saved", unnamed: "(no name)" },
@@ -48,6 +48,14 @@ const TEXT = {
     cunning: "Cunning", deception: "Deception", domination: "Domination", faith: "Faith", reaction: "Reaction", willpower: "Willpower",
     empathy: "Empathy", orienteering: "Orienteering", perception: "Perception", primal: "Primal", survival: "Survival", taming: "Taming",
   },
+
+  cults: {
+    Anabaptists: "Anabaptists", Anubians: "Anubians", Apocalyptics: "Apocalyptics", Chroniclers: "Chroniclers",
+    Clanners: "Clanners", Hellvetics: "Hellvetics", Jehammedans: "Jehammedans", Judges: "Judges",
+    Neolibyans: "Neolibyans", Palers: "Palers", Scourgers: "Scourgers", Scrappers: "Scrappers", Spitalians: "Spitalians",
+  },
+
+  language: { label: "Language", it: "Italiano", en: "English" },
 
   backgrounds: {
     allies: "Allies", authority: "Authority", network: "Network",

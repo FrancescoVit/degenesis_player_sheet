@@ -2,7 +2,7 @@
 
 Scheda personaggio interattiva per **Degenesis Rebirth**, utilizzabile da PC, tablet e smartphone.
 
-> Stato: **in sviluppo**. Login e salvataggio online con Supabase; interfaccia ancora in inglese.
+> Stato: **in sviluppo**. Login e salvataggio online con Supabase; interfaccia in italiano e inglese (scelta nella pagina di login).
 
 ## Usarla
 

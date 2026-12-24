@@ -262,7 +262,7 @@ function renderSummary() {
   document.getElementById("summary").replaceChildren(...[
     onlineSheet ? el("a", { class: "sum-home", href: "index.html", text: `← ${t("home.characters")}` }) : null,
     item(t("summary.name"), a.name || t("summary.unnamed"), "sum-name"),
-    item(t("summary.cult"), a.cult),
+    item(t("summary.cult"), cultName(cultKey(a.cult))),
     item(t("summary.money"), a.money),
     lastSaved ? item(t("summary.updated"), new Date(lastSaved).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }), "sum-updated") : null,
   ].filter(Boolean));
@@ -485,19 +485,19 @@ const catalogFind = (key, name) => catalog(key).find((r) => sameText(r.name, nam
 
 // Potentials open to this character: the common ones plus those of their Cult.
 function potentialsForCult() {
-  const cult = state.archetype.cult.trim();
+  const cult = cultKey(state.archetype.cult);
   return catalog("potentials").filter((p) => !p.cult || !cult || sameText(p.cult, cult));
 }
 function potentialNote(name) {
   const p = catalogFind("potentials", name);
   if (!p) return "";
-  return [p.cult || t("catalog.common"), p.prerequisite && `${t("catalog.prerequisite")}: ${p.prerequisite}`, `p. ${p.page}`]
+  return [cultName(p.cult) || t("catalog.common"), p.prerequisite && `${t("catalog.prerequisite")}: ${p.prerequisite}`, `p. ${p.page}`]
     .filter(Boolean).join(" · ");
 }
 
 // Some browsers (Firefox) show only the label in the dropdown: it must start with the name.
 function optionLabel(r) {
-  return [r.name, r.group, r.cult, r.prerequisite].filter(Boolean).join(" · ");
+  return [r.name, r.group, cultName(r.cult), r.prerequisite].filter(Boolean).join(" · ");
 }
 function renderDatalists() {
   ["weapons", "armor", "items"].forEach((key) => {
@@ -764,7 +764,7 @@ function renderAll() {
   document.querySelectorAll("[data-text]").forEach((n) => { n.textContent = t(n.dataset.text); });
   document.title = t("appTitle");
   document.getElementById("list-cultures").replaceChildren(...CULTURES.map((c) => el("option", { value: c })));
-  document.getElementById("list-cults").replaceChildren(...CULTS.map((c) => el("option", { value: c })));
+  document.getElementById("list-cults").replaceChildren(...CULTS.map((c) => el("option", { value: cultName(c) })));
   renderXp();
   renderDatalists();
   bindFields();
@@ -847,6 +847,7 @@ function setupControls() {
   // An online character keeps what it has (missing parts get defaults); the very first local sheet shows the example.
   state = loadState(onlineSheet ? saved || {} : saved && saved.attributes ? saved : structuredClone(EXAMPLE_SHEET));
   document.getElementById("storage-note").textContent = t(onlineSheet ? "settings.storageOnline" : "settings.storageNote");
+  document.getElementById("lang-slot").replaceChildren(langSwitch());
   setupControls();
   setupTips();
   renderTabs();

@@ -80,8 +80,10 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 ### 12. Loghi di Cultura, Concetto e Culto (§1) — scartato
 - I loghi ufficiali sono di SIXMOREVODKA. In chat è stato deciso di non metterli.
 
-### 13. Traduzione italiana — in attesa del manuale italiano
-- Il master ha il PDF italiano. Va solo in `riferimenti/`, escluso da git, e se ne prendono solo i nomi dei termini.
+### 13. Traduzione italiana — in corso
+- ✅ Interfaccia e termini della scheda in italiano, con scelta IT/EN (punti 1 e 2 del piano).
+- Da fare: nomi italiani e pagine dell'edizione italiana nel catalogo (armi, armature, oggetti, qualità, potenziali), voce per voce dalle tabelle del manuale italiano.
+- Manuale italiano in `riferimenti/` (escluso da git): solo nomi dei termini e numeri di pagina, mai testi.
 - La review usa già i termini italiani (COR, Contaminazione da Spore, Ferite Superficiali, Connessioni, Fama…).
 
 ## Backlog precedente

@@ -52,7 +52,7 @@ function draw() {
   const head = el("tr", {}, ...cols.map(([, label]) => el("th", { text: t(label) })));
   const body = rows.map((r) => el("tr", {}, ...cols.map(([k]) => {
     let v = r[k] ?? "";
-    if (k === "cult" && !v) v = current === "potentials" ? t("catalog.common") : "";
+    if (k === "cult") v = v ? String(v).split(",").map((c) => cultName(c.trim())).join(", ") : current === "potentials" ? t("catalog.common") : "";
     return el("td", { class: `c-${k}`, text: String(v) });
   })));
   document.getElementById("cat-table").replaceChildren(rows.length
@@ -64,11 +64,12 @@ function draw() {
 function init() {
   document.querySelectorAll("[data-text]").forEach((n) => { n.textContent = t(n.dataset.text); });
   document.title = t("catalog.title");
+  document.querySelector(".topbar").append(langSwitch());
   document.getElementById("tabs").replaceChildren(...Object.keys(VIEWS).map((key) =>
     el("button", { type: "button", role: "tab", class: "tab", "data-key": key, text: t(`catalog.${key}`),
       onclick: () => { current = key; history.replaceState(null, "", `#${key}`); draw(); } })));
   document.getElementById("cat-cult").replaceChildren(
-    el("option", { value: "", text: t("catalog.allCults") }), ...CULTS.map((c) => el("option", { value: c, text: c })));
+    el("option", { value: "", text: t("catalog.allCults") }), ...CULTS.map((c) => el("option", { value: c, text: cultName(c) })));
   document.getElementById("cat-search").addEventListener("input", draw);
   document.getElementById("cat-cult").addEventListener("change", draw);
   draw();

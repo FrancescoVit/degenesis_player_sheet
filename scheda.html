@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DEGENESIS — Character Sheet</title>
-  <link rel="stylesheet" href="css/scheda.css?v=11">
+  <link rel="stylesheet" href="css/scheda.css?v=12">
 </head>
 <body>
   <header class="topbar">
@@ -150,6 +150,10 @@
           <button type="button" class="button ghost" id="btn-example" data-text="buttons.loadExample"></button>
           <button type="button" class="button danger" id="btn-reset" data-text="buttons.reset"></button>
         </div>
+        <fieldset>
+          <legend data-text="language.label"></legend>
+          <span id="lang-slot"></span>
+        </fieldset>
         <p class="note" id="storage-note"></p>
         <p><a class="button ghost" href="catalogo.html" data-text="catalog.open"></a></p>
       </div>
@@ -158,14 +162,16 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/testi-en.js?v=11"></script>
-  <script src="js/esempio.js?v=11"></script>
-  <script src="data/armi.js?v=11"></script>
-  <script src="data/oggetti.js?v=11"></script>
-  <script src="data/potenziali.js?v=11"></script>
+  <script src="js/testi-en.js?v=12"></script>
+  <script src="js/testi-it.js?v=12"></script>
+  <script src="js/lingua.js?v=12"></script>
+  <script src="js/esempio.js?v=12"></script>
+  <script src="data/armi.js?v=12"></script>
+  <script src="data/oggetti.js?v=12"></script>
+  <script src="data/potenziali.js?v=12"></script>
   <script src="js/vendor/supabase-2.119.2.js"></script>
-  <script src="js/config.js?v=11"></script>
-  <script src="js/db.js?v=11"></script>
-  <script src="js/scheda.js?v=11"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/db.js?v=12"></script>
+  <script src="js/scheda.js?v=12"></script>
 </body>
 </html>

@@ -153,7 +153,7 @@ degenesis-scheda/
 - [x] **Divisione della scheda in sezioni/tab**: vedi sezione 3.
 - [x] **Scheda di riferimento**: `riferimenti/Bash.pdf` (cartella esclusa con `.gitignore`).
 - [x] **Manuale**: `riferimenti/DEGENESIS-BOOK-01-PRIMAL-PUNK-EN-LQ.pdf` e `riferimenti/degenesis-rules-cheat-sheet-en-hq.pdf`.
-- [x] Decisione: **tutto in italiano**, anche i termini di gioco, seguendo l'edizione italiana (Wyrd Edizioni). **In attesa** del manuale italiano dal master. Il manuale Wyrd è a pagamento: va solo in `riferimenti/` (escluso da git) e se ne prendono solo i nomi dei termini, mai testi.
+- [x] Decisione: **tutto in italiano**, anche i termini di gioco, seguendo l'edizione italiana (Wyrd Edizioni). Manuale italiano (Wyrd, a pagamento) in `riferimenti/`, escluso da git: se ne prendono solo i nomi dei termini e i numeri di pagina, mai testi. **Due lingue**: `js/testi-it.js` e `js/testi-en.js` con le stesse chiavi, scelta IT/EN nella pagina di login, nell'elenco personaggi, nel catalogo e nel tab Altro (salvata nel browser, italiano predefinito, `js/lingua.js`). I dati delle schede usano chiavi fisse, quindi valgono in entrambe le lingue. Fatto: interfaccia e termini della scheda. Da fare: nomi italiani e pagine italiane nel catalogo.
 
 ## 9. Primo avvio
 

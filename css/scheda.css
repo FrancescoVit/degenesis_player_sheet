@@ -305,6 +305,18 @@ input:focus, textarea:focus { outline: none; background: #f7f4ec; border-bottom-
 .toast.show { opacity: .95; }
 .toast.error { background: var(--accent); }
 
+/* ---------- Language switch ---------- */
+
+.lang-switch { display: inline-flex; gap: 2px; }
+.lang-switch button {
+  font: inherit; font-size: .7rem; letter-spacing: .08em; padding: .15rem .45rem; cursor: pointer;
+  border: 1px solid #888; background: transparent; color: inherit; border-radius: var(--radius);
+}
+.lang-switch button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.topbar > .lang-switch { position: absolute; right: 1rem; top: .45rem; color: #fff; }
+.settings .lang-switch button { color: var(--ink); border-color: var(--ink); }
+.settings .lang-switch button.on { color: #fff; }
+
 /* ---------- Info tooltips ---------- */
 
 .has-tip { cursor: help; }

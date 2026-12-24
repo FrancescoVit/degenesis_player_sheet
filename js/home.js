@@ -49,7 +49,7 @@ const formatDate = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle:
 /* ---------- No database configured ---------- */
 
 function renderLocalOnly() {
-  bar.replaceChildren(el("span", { class: "home-title", text: t("home.characters") }));
+  bar.replaceChildren(el("span", { class: "home-title", text: t("home.characters") }), langSwitch());
   main.replaceChildren(
     el("p", { class: "note", text: t("home.localMode") }),
     el("p", {}, el("a", { class: "button", href: "scheda.html", text: t("home.openLocal") })));
@@ -58,7 +58,7 @@ function renderLocalOnly() {
 /* ---------- Login ---------- */
 
 function renderLogin(message = "") {
-  bar.replaceChildren(el("span", { class: "home-title", text: t("home.characters") }));
+  bar.replaceChildren(el("span", { class: "home-title", text: t("home.characters") }), langSwitch());
   const email = el("input", { type: "email", autocomplete: "username", required: true });
   const password = el("input", { type: "password", autocomplete: "current-password", required: true });
   const error = el("p", { class: "error", role: "alert", text: message });
@@ -94,6 +94,7 @@ async function renderHome() {
   bar.replaceChildren(
     el("span", { class: "home-title", text: t("home.characters") }),
     el("span", { text: `${t("home.loggedAs")} ${user.email}` }),
+    langSwitch(),
     el("button", { type: "button", text: t("home.logout"), onclick: async () => { await DB.signOut(); renderLogin(); } }));
 
   let groups, characters;
