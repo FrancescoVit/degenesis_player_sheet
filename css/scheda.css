@@ -307,6 +307,32 @@ input:focus, textarea:focus { outline: none; background: #f7f4ec; border-bottom-
 .toast.show { opacity: .95; }
 .toast.error { background: var(--accent); }
 
+/* ---------- Growth mode, combat tab, attacks ---------- */
+
+body:not(.growth) .growth-only { display: none; }
+body:not(.growth) .pip, body:not(.growth) .pref { cursor: default; }
+.growth-toggle {
+  margin-left: auto; align-self: center; flex: 0 0 auto;
+  position: sticky; right: 0; box-shadow: -.6rem 0 .5rem var(--ink); background: var(--ink);
+  border: 1px solid #777; color: #ccc; border-radius: 999px; cursor: pointer;
+  padding: .15rem .7rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.growth-toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.growth-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.combat-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; align-items: start; margin-bottom: 1rem; }
+.attacks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem; margin: .6rem 0 1.5rem; }
+.attack { border: 1px solid var(--ink); padding: .55rem .7rem; display: flex; flex-direction: column; gap: .3rem; }
+.attack-name { font-family: var(--font-serif); font-size: 1.05rem; }
+.attack-pools { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.attack-pool { display: flex; flex-direction: column; }
+.attack-dice { font-size: 1.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.attack-roll { font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+.attack-pool.malus .attack-dice { color: var(--accent); }
+.attack-pool.has-off .attack-dice::after { content: "•"; color: var(--ink-soft); margin-left: .15rem; font-weight: 400; }
+.attack-facts { font-size: .8rem; }
+.attack-props { font-size: .72rem; }
+
 /* ---------- Counters ---------- */
 
 .counter { display: grid; grid-template-columns: minmax(6rem, 1fr) auto 3.2rem auto 3.2rem 4.5rem auto 2rem; gap: .35rem; align-items: center; margin-bottom: .45rem; }
@@ -430,7 +456,7 @@ a.button { display: inline-block; text-decoration: none; }
 @media (max-width: 1000px) {
   .dashboard { grid-template-columns: minmax(0, 1fr); }
   .dash-right { position: static; max-height: none; overflow: visible; }
-  .dash-right { order: -1; } /* tablet and phone: condition first, it matters most in play */
+  .combat-top { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Tablet ---------- */

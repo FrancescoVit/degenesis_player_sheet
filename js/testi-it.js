@@ -6,9 +6,9 @@ const TEXT_IT = {
   appTitle: "DEGENESIS — Scheda del personaggio",
 
   tabs: {
-    archetype: "Archetipo",
-    stats: "Attributi e Condizione",
-    arsenal: "Arsenale",
+    play: "Gioco",
+    combat: "Combattimento",
+    character: "Personaggio",
     possessions: "Possedimenti",
     other: "Altro",
   },
@@ -21,6 +21,7 @@ const TEXT_IT = {
     attributes: "Attributi e Abilità",
     advantages: "Vantaggi",
     condition: "Condizione",
+    combat: "Combattimento",
     arsenal: "Arsenale",
     possessions: "Possedimenti",
     profile: "Profilo",
@@ -66,7 +67,7 @@ const TEXT_IT = {
 
   blocks: {
     backgrounds: "Background", potentials: "Potenziali", scars: "Cicatrici",
-    modifiers: "Modificatori", complications: "Complicazioni", counters: "Contatori",
+    modifiers: "Modificatori", complications: "Complicazioni", counters: "Contatori", attacks: "Attacchi",
     weapons: "Armi", armor: "Armature", equipment: "Equipaggiamento", artifacts: "Artefatti",
     visuals: "Aspetto", portrait: "Ritratto", relationships: "Relazioni",
   },
@@ -80,6 +81,17 @@ const TEXT_IT = {
     notEnough: "Esperienza insufficiente: servono {cost} PE, ne hai {xp}.",
     confirmRaise: "Alzare {name} da {from} a {to} per {cost} PE?\n(disponibili: {xp} PE)",
     confirmLower: "Abbassare {name} da {from} a {to} e recuperare {cost} PE?",
+  },
+
+  growth: {
+    off: "Crescita", on: "Crescita attiva",
+    hint: "Modalità crescita: alza o abbassa attributi, abilità, Background e Potenziali (spende PE). Spenta durante il gioco, così niente cambia per sbaglio.",
+    locked: "Attiva ✎ Crescita (in alto a destra) per cambiare i valori.",
+  },
+  attacks: {
+    none: "Nessuna arma: aggiungile nell'Arsenale qui sotto.",
+    unknown: "Arma non nel catalogo: scegli il nome dalla lista per avere i dadi.",
+    noRoll: "Nessun tiro d'attacco (vedi il manuale).",
   },
 
   counters: { name: "Nome (es. batteria)", unit: "unità", value: "valore", max: "massimo (vuoto = senza limite)" },

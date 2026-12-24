@@ -4,9 +4,9 @@ const TEXT_EN = {
   appTitle: "DEGENESIS — Character Sheet",
 
   tabs: {
-    archetype: "Archetype",
-    stats: "Attributes & Condition",
-    arsenal: "Arsenal",
+    play: "Play",
+    combat: "Combat",
+    character: "Character",
     possessions: "Possessions",
     other: "Other",
   },
@@ -19,6 +19,7 @@ const TEXT_EN = {
     attributes: "Attributes & Skills",
     advantages: "Advantages",
     condition: "Condition",
+    combat: "Combat",
     arsenal: "Arsenal",
     possessions: "Possessions",
     profile: "Profile",
@@ -64,7 +65,7 @@ const TEXT_EN = {
 
   blocks: {
     backgrounds: "Backgrounds", potentials: "Potentials", scars: "Scars",
-    modifiers: "Modifiers", complications: "Complications", counters: "Counters",
+    modifiers: "Modifiers", complications: "Complications", counters: "Counters", attacks: "Attacks",
     weapons: "Weapons", armor: "Armor", equipment: "Equipment", artifacts: "Artifacts",
     visuals: "Visuals", portrait: "Portrait", relationships: "Relationships",
   },
@@ -78,6 +79,17 @@ const TEXT_EN = {
     notEnough: "Not enough experience: {cost} XP needed, {xp} XP available.",
     confirmRaise: "Raise {name} from {from} to {to} for {cost} XP?\n(available: {xp} XP)",
     confirmLower: "Lower {name} from {from} to {to} and refund {cost} XP?",
+  },
+
+  growth: {
+    off: "Advance", on: "Advancing",
+    hint: "Advance mode: raise or lower attributes, skills, Backgrounds and Potentials (spends XP). Off during play, so nothing changes by mistake.",
+    locked: "Turn on ✎ Advance (top right) to change the values.",
+  },
+  attacks: {
+    none: "No weapons: add them in the Arsenal below.",
+    unknown: "Weapon not in the catalog: pick the name from the list to get the dice.",
+    noRoll: "No attack roll (see the book).",
   },
 
   counters: { name: "Name (e.g. battery)", unit: "unit", value: "value", max: "maximum (empty = no limit)" },

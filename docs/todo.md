@@ -14,9 +14,17 @@ Regola per tutti i testi esplicativi: **scritti da noi, brevi, sul solo effetto 
 - ✅ **Data di ultimo salvataggio** nella barra in alto.
 - ✅ **Difesa passiva** "attivo e in piedi" selezionata di default.
 
+## Riorganizzazione dei tab (2026-12-24)
+- ✅ Tab: Gioco (abilità + tracciati, contatori, modificatori), Combattimento (difese, Ego/Ferite/Trauma, attacchi, armi e armature), Personaggio (archetipo, vantaggi, complicazioni, profilo), Possedimenti, Altro (impostazioni).
+- ✅ Modalità ✎ Crescita: i pallini cambiano solo se attiva; il riquadro PE compare solo allora.
+- Backup della versione precedente: tag git `prima-riorganizzazione`.
+- Prossimi passi proposti: tracciati compatti (una riga, ⟲ invece di −1/+1/Recupera tutto), contatori a "gettone", avviso unico del malus nella barra in alto, mini-indicatori Ego/Ferite/Trauma nella barra, attributi richiudibili su telefono.
+
 ## Da fare — combattimento
 
-### 1. Riquadri d'attacco nella dashboard (§3.2 + chat) — medio
+### 1. Riquadri d'attacco (§3.2 + chat) — fatto per le armi del catalogo
+- ✅ Tab Combattimento: un riquadro per arma con i dadi d'attacco (attributo + abilità + Man. − malus + modificatori), danno calcolato con F = COR+Forza, gittata, caricatore, qualità; tooltip col calcolo.
+- Da fare: menu per scegliere l'abilità delle armi scritte a mano.
 - Nel pannello Condition, accanto alla Difesa attiva, un riquadro per ogni arma con la riserva d'attacco già calcolata: attributo + abilità (es. AGI+Projectiles) + maneggevolezza dell'arma − malus d'ingombro − malus da Trauma. Mostrare anche danno e distanza.
 - Per le armi del catalogo l'abilità è nota; per quelle scritte a mano serve un menu per sceglierla.
 - Tooltip con il calcolo voce per voce.

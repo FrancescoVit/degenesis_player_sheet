@@ -326,7 +326,7 @@ var CATALOG_IT = {
 function localizeCatalogRow(kind, row) {
   const it = CATALOG_IT;
   const names = it.names[kind === "shields" ? "armor" : kind] || {};
-  const out = { ...row, nameEn: row.name };
+  const out = { ...row, nameEn: row.name, groupEn: row.group };
   if (names[row.name]) out.name = names[row.name];
   if (row.group && it.groups[row.group]) out.group = it.groups[row.group];
   if (row.caliber && it.calibers[row.caliber]) out.caliber = it.calibers[row.caliber];

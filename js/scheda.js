@@ -106,7 +106,7 @@ function withDefaults(defaults, data) {
 }
 
 let state = blankSheet();
-const settings = Object.assign({ trackStyle: "red", lastTab: "archetype" }, DB.loadSettings());
+const settings = Object.assign({ trackStyle: "red", lastTab: "play", growth: false }, DB.loadSettings());
 
 const t = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), TEXT) ?? path;
 const getPath = (obj, path) => path.split(".").reduce((o, k) => o[k], obj);
@@ -228,7 +228,10 @@ function pips({ value, max = 6, min = 0, limit = max, disabled = false, label, o
       "aria-pressed": String(i <= value),
       title: tip ? tip(i) : null,
       disabled: disabled || i > limit,
-      onclick: () => onSet(Math.max(min, i === value ? i - 1 : i)),
+      onclick: () => {
+        if (!settings.growth) { flashToast(t("growth.locked")); return; }
+        onSet(Math.max(min, i === value ? i - 1 : i));
+      },
     }));
   }
   return wrap;
@@ -239,10 +242,28 @@ function pips({ value, max = 6, min = 0, limit = max, disabled = false, label, o
 function renderTabs() {
   const nav = document.getElementById("tabs");
   nav.replaceChildren(...Object.keys(TEXT.tabs).map((key) =>
-    el("button", { type: "button", role: "tab", class: "tab", "data-tab": key, text: t(`tabs.${key}`), onclick: () => showTab(key) })));
-  // A link like scheda.html#condition opens that tab directly; otherwise the last one used.
-  const fromHash = location.hash.slice(1);
-  showTab(TEXT.tabs[fromHash] ? fromHash : TEXT.tabs[settings.lastTab] ? settings.lastTab : "archetype");
+    el("button", { type: "button", role: "tab", class: "tab", "data-tab": key, text: t(`tabs.${key}`), onclick: () => showTab(key) })),
+    el("button", { type: "button", class: "growth-toggle", id: "growth-toggle", title: t("growth.hint"), onclick: () => setGrowth(!settings.growth) }));
+  setGrowth(settings.growth, false);
+  // A link like scheda.html#combat opens that tab directly; otherwise the last one used.
+  // Older tab names (before the 2026-12 reorganization) still work.
+  const OLD_TABS = { archetype: "character", stats: "play", arsenal: "combat" };
+  const pick = (k) => (TEXT.tabs[k] ? k : OLD_TABS[k]);
+  showTab(pick(location.hash.slice(1)) || pick(settings.lastTab) || "play");
+}
+
+// Growth mode: pips (attributes, skills, Backgrounds, Potentials) change only when it is on,
+// so they are not touched by mistake during play; the experience box shows only then.
+function setGrowth(on, save = true) {
+  settings.growth = on;
+  document.body.classList.toggle("growth", on);
+  const b = document.getElementById("growth-toggle");
+  if (b) {
+    b.textContent = `✎ ${t(on ? "growth.on" : "growth.off")}`;
+    b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("on", on);
+  }
+  if (save) DB.saveSettings(settings);
 }
 function showTab(key) {
   document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== `tab-${key}`; });
@@ -420,8 +441,14 @@ function trackFormula(key, max) {
 }
 
 function renderTracks() {
+  drawTracks("tracks", TRACKS);
+  drawTracks("tracks-combat", TRACKS.filter((tr) => tr.key !== "spore"));
+}
+function drawTracks(id, list) {
+  const node = document.getElementById(id);
+  if (!node) return;
   const lost = state.condition.lost;
-  const blocks = TRACKS.map((tr) => {
+  const blocks = list.map((tr) => {
     const max = Math.max(0, Math.min(tr.cap, tr.max(state.attributes, state.skills)));
     lost[tr.key] = Math.min(lost[tr.key], max);
     const n = lost[tr.key];
@@ -451,9 +478,10 @@ function renderTracks() {
           el("button", { type: "button", class: "button tiny ghost", text: t("tracks.recoverAll"), onclick: () => set(0) }))),
       boxes);
   });
-  const tracks = document.getElementById("tracks");
-  tracks.className = `tracks style-${settings.trackStyle}`;
-  tracks.replaceChildren(...blocks);
+  node.classList.add("tracks");
+  node.classList.remove("style-red", "style-cross");
+  node.classList.add(`style-${settings.trackStyle}`);
+  node.replaceChildren(...blocks);
 }
 
 /* ---------- Editable lists ---------- */
@@ -720,6 +748,60 @@ function poolTip(attr, skill) {
   ].filter(Boolean).join("\n");
 }
 
+/* ---------- Attacks ---------- */
+
+// Attack roll from the weapon group (catalog): "BOD+Brawl", "INT+Engineering & PSY+Domination".
+const ATTR_CODE = { BOD: "body", AGI: "agility", CHA: "charisma", INT: "intellect", PSY: "psyche", INS: "instinct" };
+const SKILL_BY_EN = Object.fromEntries(Object.entries(TEXT_EN.skills).map(([k, v]) => [v.toLowerCase(), k]));
+function attackRolls(groupEn) {
+  const spec = ((window.CATALOG || {}).weaponSkills || {})[groupEn] || "";
+  return spec.split("&").map((p) => p.trim().split("+")).filter((p) => p.length === 2)
+    .map(([a, s]) => ({ attr: ATTR_CODE[a.trim()], skill: SKILL_BY_EN[s.trim().toLowerCase()] }))
+    .filter((r) => r.attr && r.skill);
+}
+const signedNum = (v) => { const m = String(v ?? "").replace("−", "-").replace(/\s+/g, "").match(/^([+-]?\d+)/); return m ? parseInt(m[1], 10) : 0; };
+// "2+F/3" with F = BOD + Force (divisions rounded up, Katharsys p. 162 / IT p. 156).
+function damageValue(text) {
+  const f = state.attributes.body + state.skills.force;
+  const src = String(text || "").replace(/\s+/g, "");
+  if (!/F/.test(src) || !/^[\d+F/]+$/.test(src)) return "";
+  const total = src.split("+").reduce((sum, part) => {
+    const m = part.match(/^F(?:\/(\d+))?$/);
+    return sum + (m ? Math.ceil(f / (m[1] ? Number(m[1]) : 1)) : Number(part) || 0);
+  }, 0);
+  return String(total);
+}
+function renderAttacks() {
+  const node = document.getElementById("attacks");
+  if (!node) return;
+  const cards = state.weapons.filter((w) => String(w.name || "").trim()).map((w) => {
+    const hit = catalogFind("weapons", w.name);
+    const rolls = hit ? attackRolls(hit.groupEn || hit.group) : [];
+    const handling = signedNum(w.handling);
+    const pools = rolls.map((r) => {
+      const dp = dicePool(r.attr, r.skill);
+      const withHandling = { ...dp, dice: Math.max(0, dp.dice + handling) };
+      withHandling.malus = withHandling.dice < dp.base;
+      const tip = poolTip(r.attr, r.skill) + (handling ? `\n${t("columns.handling")} ${handling > 0 ? "+" : "−"}${Math.abs(handling)}D = ${poolText(withHandling)}` : "");
+      return el("div", { ...tipProps(tip), class: `attack-pool has-tip${poolClass(withHandling)}` },
+        el("span", { class: "attack-dice", text: poolText(withHandling) }),
+        el("span", { class: "attack-roll", text: `${t(`attrShort.${r.attr}`)}+${t(`skills.${r.skill}`)}` }));
+    });
+    const dmg = damageValue(w.damage);
+    const facts = [
+      w.damage && `${t("columns.damage")} ${w.damage}${dmg ? ` = ${dmg}` : ""}`,
+      w.distance && `${t("columns.distance")} ${w.distance}`,
+      w.mag && `${t("columns.mag")} ${w.mag}`,
+    ].filter(Boolean).join(" · ");
+    return el("div", { class: "attack" },
+      el("div", { class: "attack-name", text: w.name }),
+      el("div", { class: "attack-pools" }, ...(pools.length ? pools : [el("span", { class: "note", text: hit ? t("attacks.noRoll") : t("attacks.unknown") })])),
+      facts ? el("div", { class: "attack-facts", text: facts }) : null,
+      w.properties ? el("div", { class: "attack-props note", text: w.properties }) : null);
+  });
+  node.replaceChildren(...(cards.length ? cards : [el("p", { class: "note", text: t("attacks.none") })]));
+}
+
 // Free resource counters (batteries, house-rule points...): name, unit, value, optional max.
 function renderCounters() {
   const node = document.getElementById("counters");
@@ -957,6 +1039,7 @@ function refresh() {
   renderPassive();
   renderModsAuto();
   renderTracks();
+  renderAttacks();
   renderEncumbrance();
   renderSummary();
 }

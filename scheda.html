@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DEGENESIS — Character Sheet</title>
-  <link rel="stylesheet" href="css/scheda.css?v=18">
+  <link rel="stylesheet" href="css/scheda.css?v=19">
 </head>
 <body>
   <header class="topbar">
@@ -13,8 +13,55 @@
   </header>
 
   <main>
-    <!-- 1. ARCHETYPE -->
-    <section class="panel" id="tab-archetype" role="tabpanel">
+    <!-- 1. PLAY: the dice to roll (left) + condition (right) -->
+    <section class="panel" id="tab-play" role="tabpanel">
+      <div class="dashboard">
+        <div class="dash-left">
+          <h2 class="section-title" data-text="sections.attributes"></h2>
+          <div class="xp growth-only" id="xp"></div>
+          <div class="grid attributes" id="attributes"></div>
+        </div>
+        <div class="dash-right">
+          <h2 class="section-title" data-text="sections.condition"></h2>
+          <div id="tracks"></div>
+          <div class="block">
+            <h3 class="bar" data-text="blocks.counters"></h3>
+            <div id="counters"></div>
+          </div>
+          <div class="block">
+            <h3 class="bar" data-text="blocks.modifiers"></h3>
+            <div id="modifiers"><div id="mods-auto"></div><div id="mods-manual"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMBAT: defenses, health, attacks; the weapon and armor lists below -->
+    <section class="panel" id="tab-combat" role="tabpanel">
+      <h2 class="section-title" data-text="sections.combat"></h2>
+      <div class="combat-top">
+        <div>
+          <div class="derived" id="derived"></div>
+          <div class="passive" id="passive"></div>
+        </div>
+        <div class="tracks-combat" id="tracks-combat"></div>
+      </div>
+      <h3 class="bar" data-text="blocks.attacks"></h3>
+      <div class="attacks" id="attacks"></div>
+
+      <h2 class="section-title" data-text="sections.arsenal"></h2>
+      <div class="block">
+        <h3 class="bar" data-text="blocks.weapons"></h3>
+        <div id="weapons"></div>
+      </div>
+      <div class="block">
+        <h3 class="bar" data-text="blocks.armor"></h3>
+        <div id="armor"></div>
+      </div>
+    </section>
+
+    <!-- 3. CHARACTER: who they are, advantages, story -->
+    <section class="panel" id="tab-character" role="tabpanel">
       <h2 class="section-title" data-text="sections.archetype"></h2>
       <div class="grid fields-grid">
         <label class="field"><span data-text="fields.name"></span><input data-field="archetype.name"></label>
@@ -40,35 +87,6 @@
       <datalist id="cat-armor"></datalist>
       <datalist id="cat-items"></datalist>
       <datalist id="cat-potentials"></datalist>
-    </section>
-
-    <!-- 2. GAME DASHBOARD: attributes & skills (left) + condition (right), advantages below -->
-    <section class="panel" id="tab-stats" role="tabpanel">
-      <div class="dashboard">
-        <div class="dash-left">
-          <h2 class="section-title" data-text="sections.attributes"></h2>
-          <div class="xp" id="xp"></div>
-          <div class="grid attributes" id="attributes"></div>
-        </div>
-        <div class="dash-right">
-          <h2 class="section-title" data-text="sections.condition"></h2>
-          <div class="derived" id="derived"></div>
-          <div class="passive" id="passive"></div>
-          <div id="tracks"></div>
-          <div class="block">
-            <h3 class="bar" data-text="blocks.counters"></h3>
-            <div id="counters"></div>
-          </div>
-          <div class="block">
-            <h3 class="bar" data-text="blocks.modifiers"></h3>
-            <div id="modifiers"><div id="mods-auto"></div><div id="mods-manual"></div></div>
-          </div>
-          <div class="block">
-            <h3 class="bar" data-text="blocks.complications"></h3>
-            <div id="complications"></div>
-          </div>
-        </div>
-      </div>
 
       <h2 class="section-title" data-text="sections.advantages"></h2>
       <div class="grid three">
@@ -89,38 +107,12 @@
           <div class="stat-row" id="infamy"></div>
         </div>
       </div>
-    </section>
 
-    <!-- 3. ARSENAL -->
-    <section class="panel" id="tab-arsenal" role="tabpanel">
-      <h2 class="section-title" data-text="sections.arsenal"></h2>
       <div class="block">
-        <h3 class="bar" data-text="blocks.weapons"></h3>
-        <div id="weapons"></div>
+        <h3 class="bar" data-text="blocks.complications"></h3>
+        <div id="complications"></div>
       </div>
-      <div class="block">
-        <h3 class="bar" data-text="blocks.armor"></h3>
-        <div id="armor"></div>
-      </div>
-    </section>
 
-    <!-- 4. POSSESSIONS -->
-    <section class="panel" id="tab-possessions" role="tabpanel">
-      <h2 class="section-title" data-text="sections.possessions"></h2>
-      <div class="block">
-        <h3 class="bar" data-text="blocks.equipment"></h3>
-        <div class="backpack" id="backpack"></div>
-        <div id="equipment"></div>
-        <p class="encumbrance" id="encumbrance"></p>
-      </div>
-      <div class="block">
-        <h3 class="bar" data-text="blocks.artifacts"></h3>
-        <div id="artifacts"></div>
-      </div>
-    </section>
-
-    <!-- 5. ALTRO -->
-    <section class="panel" id="tab-other" role="tabpanel">
       <h2 class="section-title" data-text="sections.profile"></h2>
       <div class="grid three profile">
         <div class="block">
@@ -140,7 +132,25 @@
           <div id="relationships"></div>
         </div>
       </div>
+    </section>
 
+    <!-- 4. POSSESSIONS -->
+    <section class="panel" id="tab-possessions" role="tabpanel">
+      <h2 class="section-title" data-text="sections.possessions"></h2>
+      <div class="block">
+        <h3 class="bar" data-text="blocks.equipment"></h3>
+        <div class="backpack" id="backpack"></div>
+        <div id="equipment"></div>
+        <p class="encumbrance" id="encumbrance"></p>
+      </div>
+      <div class="block">
+        <h3 class="bar" data-text="blocks.artifacts"></h3>
+        <div id="artifacts"></div>
+      </div>
+    </section>
+
+    <!-- 5. OTHER: settings and data -->
+    <section class="panel" id="tab-other" role="tabpanel">
       <h2 class="section-title" data-text="sections.settings"></h2>
       <div class="settings">
         <fieldset>
@@ -166,18 +176,18 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/testi-en.js?v=18"></script>
-  <script src="js/testi-it.js?v=18"></script>
-  <script src="js/lingua.js?v=18"></script>
-  <script src="js/esempio.js?v=18"></script>
-  <script src="data/armi.js?v=18"></script>
-  <script src="data/oggetti.js?v=18"></script>
-  <script src="data/potenziali.js?v=18"></script>
-  <script src="data/catalogo-it.js?v=18"></script>
-  <script src="data/modificatori.js?v=18"></script>
+  <script src="js/testi-en.js?v=19"></script>
+  <script src="js/testi-it.js?v=19"></script>
+  <script src="js/lingua.js?v=19"></script>
+  <script src="js/esempio.js?v=19"></script>
+  <script src="data/armi.js?v=19"></script>
+  <script src="data/oggetti.js?v=19"></script>
+  <script src="data/potenziali.js?v=19"></script>
+  <script src="data/catalogo-it.js?v=19"></script>
+  <script src="data/modificatori.js?v=19"></script>
   <script src="js/vendor/supabase-2.119.2.js"></script>
-  <script src="js/config.js?v=18"></script>
-  <script src="js/db.js?v=18"></script>
-  <script src="js/scheda.js?v=18"></script>
+  <script src="js/config.js?v=19"></script>
+  <script src="js/db.js?v=19"></script>
+  <script src="js/scheda.js?v=19"></script>
 </body>
 </html>
